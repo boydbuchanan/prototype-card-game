@@ -111,6 +111,19 @@ export interface RegionStyle {
   size?: number;
   weight?: number;
   align?: RegionAlign;
+  /** Corner radius in px at the template's base card size. */
+  radius?: number;
+  /**
+   * A built-in shape drawn as the region's background: circle, square, triangle, diamond,
+   * pentagon, hexagon, octagon, heart, star4, star5, star6, chevron, arrow, gonfalon, pennon.
+   */
+  shape?: string;
+  fill?: string;
+  /** Defaults to `color`, so the border, text and icon match. */
+  stroke?: string;
+  strokeWidth?: number;
+  /** Which way the shape points. Default "up". */
+  orientation?: "up" | "right" | "down" | "left";
 }
 
 export interface Region extends RegionStyle {

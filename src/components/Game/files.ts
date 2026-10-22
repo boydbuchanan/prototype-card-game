@@ -30,6 +30,23 @@ export function fetchOptionalJson<T>(path: string): Promise<T | null> {
 }
 
 /**
+ * A data set's card catalogue. `decks.json` lists the CSVs to read, one per deck, each
+ * with only the columns that deck needs; without it the set is a single `cards.csv`.
+ * Cards from every deck share one catalogue, so `id` must be unique across them.
+ */
+export async function loadCards(dir: string): Promise<CardData[]> {
+  const decks = await fetchOptionalJson<string[]>(`${dir}/decks.json`);
+  const files = Array.isArray(decks) && decks.length ? decks : ["cards.csv"];
+  const lists = await Promise.all(
+    files.map(async (file) => {
+      const text = await fetch(asset(`${dir}/${file}`)).then((r) => r.text());
+      return new Promise<CardData[]>((resolve) => parseCards(text, resolve));
+    })
+  );
+  return lists.flat();
+}
+
+/**
  * Reads the picked file as text, then clears the input so choosing the same
  * file twice in a row still fires a change event.
  */

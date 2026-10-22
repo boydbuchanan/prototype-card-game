@@ -84,6 +84,13 @@ const InfoPage: React.FC = () => (
       column by name. Cards carry no styling and no position — those live in the template and
       the scenario.
     </p>
+    <p>
+      <b>Decks.</b> A data set under <code>public/data/&lt;name&gt;/</code> (opened with{" "}
+      <code>?data=&lt;name&gt;</code>) can split its cards across several CSVs so each deck
+      carries only its own columns. List them in <code>decks.json</code>, e.g.{" "}
+      <code>["heroes.csv", "rooms.csv"]</code>; ids must stay unique across all of them.
+      Without <code>decks.json</code> the set is a single <code>cards.csv</code>.
+    </p>
 
     <h2>cardTemplates.json</h2>
     <p>
@@ -107,9 +114,26 @@ const InfoPage: React.FC = () => (
     <p>
       <code>rect</code> is <code>[x, y, w, h]</code> as a percentage of the card. Regions draw
       in order, so later ones paint over earlier ones. Style properties — <code>bg</code>,{" "}
-      <code>color</code>, <code>size</code>, <code>weight</code>, <code>align</code> — can be
+      <code>color</code>, <code>size</code>, <code>weight</code>, <code>align</code>,{" "}
+      <code>radius</code> (corner radius in px) — can be
       named in <code>styles</code>, written inline, or set on the region to override it. Text
       always wraps.
+    </p>
+    <p>
+      <b>Choosing a style per card.</b> A style name may contain <code>{"{column}"}</code>, which
+      becomes that card's cell in the column: <code>"style": "{"{t1}"}"</code> uses the style
+      named by the card's <code>t1</code> value. An empty or unknown value finds no style.
+    </p>
+    <p>
+      <b>Shapes.</b> A style with <code>shape</code> draws a built-in shape as the region's
+      background, fitted and centred without stretching: <code>circle</code>,{" "}
+      <code>square</code>, <code>triangle</code>, <code>diamond</code>, <code>pentagon</code>,{" "}
+      <code>hexagon</code>, <code>octagon</code>, <code>heart</code>, <code>star4</code>,{" "}
+      <code>star5</code>, <code>star6</code>, <code>chevron</code>, <code>arrow</code>,{" "}
+      <code>gonfalon</code> and <code>pennon</code>. Add <code>fill</code>, <code>stroke</code>{" "}
+      (defaults to <code>color</code>), <code>strokeWidth</code>, and <code>orientation</code>{" "}
+      (<code>up</code>, <code>right</code>, <code>down</code>, <code>left</code>). Any other{" "}
+      <code>bg</code> is an image or colour that loads as is.
     </p>
     <p>
       <b>The template draws the whole card.</b> Nothing is painted underneath it — no border,
@@ -184,6 +208,12 @@ const InfoPage: React.FC = () => (
       <li><b>Drag</b> to move a card into a zone, or onto the canvas to leave it loose.</li>
       <li><b>Left click</b> rotates counter-clockwise, <b>right click</b> clockwise.</li>
       <li><b>Ctrl/Cmd + click</b> flips the card over.</li>
+      <li>
+        <b>Hover a card</b> to make it active, then <b>← / →</b> (or <b>Q / E</b>) turn it 90°
+        at a time, <b>↑</b> (or <b>W</b>) reverses it (180°), <b>↓</b> (or <b>S</b>) resets its
+        rotation, <b>F</b> flips it, and <b>A / D</b> nudge it one slot earlier or later within
+        its own zone.
+      </li>
     </ul>
     <p>
       Rotation, face and position belong to the card's board state rather than to the zone it

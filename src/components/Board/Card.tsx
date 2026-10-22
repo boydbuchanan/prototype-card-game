@@ -12,6 +12,10 @@ interface CardProps {
   children?: React.ReactNode;
   /** Rotation is expressed as a delta so the board owns the absolute angle. */
   onRotateBy?: (cardId: string, delta: number) => void;
+  /** Whether the pointer is currently over this card. */
+  active?: boolean;
+  onHover?: (cardId: string) => void;
+  onUnhover?: (cardId: string) => void;
 }
 
 /**
@@ -19,7 +23,7 @@ interface CardProps {
  * one way, right click the other, Ctrl/Cmd + click to flip. Left click and the
  * flip are handled by the drag layer, which owns the pointer during a press.
  */
-const Card: React.FC<CardProps> = ({ card, state, children, onRotateBy }) => {
+const Card: React.FC<CardProps> = ({ card, state, children, onRotateBy, active, onHover, onUnhover }) => {
   const templates = useTemplates();
   const template = templates?.templates?.[card.cardType] ?? templates?.templates?.default;
 
@@ -43,8 +47,11 @@ const Card: React.FC<CardProps> = ({ card, state, children, onRotateBy }) => {
       className={`card-container ${upright ? "" : "card-sideways"}`}
       data-card-id={card.id}
       data-rotation={rotation}
+      data-state={active ? "active" : undefined}
       onPointerDown={(e) => beginDrag(e, String(card.id))}
       onContextMenu={handleContextMenu}
+      onMouseEnter={() => onHover?.(String(card.id))}
+      onMouseLeave={() => onUnhover?.(String(card.id))}
     >
       <div
         className={`card ${isFaceUp ? "" : "card-back"}`}

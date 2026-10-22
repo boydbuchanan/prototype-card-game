@@ -16,10 +16,16 @@ Card Actions
 - Left Click to turn counter clockwise
 - Right Click to turn clockwise
 - Card controls: click to rotate, Ctrl/Cmd + click to flip
+- Hover a card to make it active, then use ← / → (or Q / E) to turn it, ↑ (or W) to reverse it,
+  ↓ (or S) to reset its rotation, F to flip it, and A / D to nudge it earlier/later in its zone
 
 Import
 - Game Setup
 - Card Data
+
+Data sets
+- `?data=<name>` loads `public/data/<name>/` instead of the sample data.
+- A set may list several CSVs in `decks.json`, so each deck keeps only its own columns.
 
 View @ [boydbuchanan.github.io/prototype-card-game](https://boydbuchanan.github.io/prototype-card-game/)
 ---
@@ -189,11 +195,14 @@ const gameSetup: GameSetup = {
 
 ## Card Controls
 
-Cards are driven entirely by the pointer:
+Cards are driven by the pointer, with a few keyboard equivalents for whichever card is hovered:
 
 - **Drag** to move a card into a zone, or onto the canvas to leave it loose.
 - **Left click** rotates counter-clockwise, **right click** rotates clockwise.
 - **Ctrl/Cmd + click** flips the card over.
+- **Hover** a card to make it active, then **← / →** (or **Q / E**) rotate it the same way the
+  mouse does, **↑** (or **W**) reverses it (180°), **↓** (or **S**) resets its rotation to
+  upright, **F** flips it, and **A / D** nudge it one slot earlier or later within its own zone.
 
 Rotation is unbounded on purpose — turning a card left from upright animates a quarter turn
 rather than three quarters the other way. Rotation, face and position belong to the card's

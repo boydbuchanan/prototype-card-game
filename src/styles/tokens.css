@@ -21,6 +21,8 @@
   --ct-card-margin: 2px;
   --ct-card-bg: #f0f0f0;
   --ct-card-border: #000;
+  /** Ring around the card the pointer is currently over. */
+  --ct-card-active-ring: #3b82f6;
 
   /* How far a player's on-table zones sit in from the table edge — one inch at
      100px per inch, so they rest on the surface rather than on the rim. */

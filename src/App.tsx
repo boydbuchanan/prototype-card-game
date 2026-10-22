@@ -10,7 +10,7 @@ import { BoardState, CardData, CardTemplates, GameSetup, Scenario } from 'types'
 import { toScenario } from 'components/Game/scenario';
 import { TemplateProvider } from 'components/Game/TemplateContext';
 import {
-  asset, downloadJson, downloadUrl, fetchOptionalJson, parseCards, readCards, readJson,
+  asset, downloadJson, downloadUrl, fetchOptionalJson, loadCards, readCards, readJson,
 } from 'components/Game/files';
 
 /** A hidden file input paired with the button that opens it. */
@@ -40,14 +40,19 @@ function App() {
 
   // Everything the project ships, loaded once. Templates and the scenario are
   // optional: without them cards render blank, or fall back to the first zone.
+  // `?data=ruins` loads public/data/ruins/ instead of the sample data; a named
+  // set also ships its own gameSetup.json, and may split its cards into decks.
   useEffect(() => {
-    fetch(asset('data/cards.csv'))
-      .then((r) => r.text())
-      .then((text) => parseCards(text, setCards))
-      .catch((err) => console.error('Failed to load default cards.csv:', err));
+    const set = new URLSearchParams(window.location.search).get('data');
+    const dir = set ? `data/${encodeURIComponent(set)}` : 'data';
 
-    fetchOptionalJson<CardTemplates>('data/cardTemplates.json').then((j) => j && setTemplates(j));
-    fetchOptionalJson<Scenario>('data/scenario.json').then((j) => j && setScenario(j));
+    loadCards(dir)
+      .then(setCards)
+      .catch((err) => console.error('Failed to load cards:', err));
+
+    fetchOptionalJson<CardTemplates>(`${dir}/cardTemplates.json`).then((j) => j && setTemplates(j));
+    fetchOptionalJson<Scenario>(`${dir}/scenario.json`).then((j) => j && setScenario(j));
+    if (set) fetchOptionalJson<GameSetup>(`${dir}/gameSetup.json`).then((j) => j && setGame(j));
   }, []);
 
   const handleBoardChange = useCallback((board: typeof boardRef.current) => {

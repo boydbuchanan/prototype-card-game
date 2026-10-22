@@ -15,6 +15,9 @@
   width: var(--ct-card-height);
   height: var(--ct-card-width);
 }
+.card-container[data-state="active"] .card {
+  box-shadow: 0 0 0 3px var(--ct-card-active-ring);
+}
 .card {
   position: relative; /* template regions position against the card */
   /* A card is a bare box at exactly the template's size. No border, radius or

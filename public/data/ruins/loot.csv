@@ -1,0 +1,13 @@
+id,cardName,cardType,rank,suit,label,vp
+"41","Loot J♥","Loot","J","♥","★ Loot","+2 VP"
+"42","Loot Q♥","Loot","Q","♥","★ Loot","+3 VP"
+"43","Loot K♥","Loot","K","♥","★ Loot","+4 VP"
+"44","Loot J♦","Loot","J","♦","★ Loot","+2 VP"
+"45","Loot Q♦","Loot","Q","♦","★ Loot","+3 VP"
+"46","Loot K♦","Loot","K","♦","★ Loot","+4 VP"
+"47","Loot J♣","Loot","J","♣","★ Loot","+2 VP"
+"48","Loot Q♣","Loot","Q","♣","★ Loot","+3 VP"
+"49","Loot K♣","Loot","K","♣","★ Loot","+4 VP"
+"50","Loot J♠","Loot","J","♠","★ Loot","+2 VP"
+"51","Loot Q♠","Loot","Q","♠","★ Loot","+3 VP"
+"52","Loot K♠","Loot","K","♠","★ Loot","+4 VP"

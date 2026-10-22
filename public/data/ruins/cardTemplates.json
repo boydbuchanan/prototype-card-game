@@ -1,0 +1,545 @@
+{
+  "schema": "cardgame.templates/v1",
+  "card": {
+    "width": 250,
+    "height": 350,
+    "radius": 12
+  },
+  "styles": {
+    "title": {
+      "color": "#fff",
+      "weight": 700,
+      "size": 20
+    },
+    "rank": {
+      "weight": 800,
+      "size": 46,
+      "align": "start"
+    },
+    "pip": {
+      "weight": 700,
+      "size": 30,
+      "align": "start"
+    },
+    "center": {
+      "weight": 700,
+      "size": 140
+    },
+    "label": {
+      "weight": 700,
+      "size": 17,
+      "align": "start"
+    },
+    "gold": {
+      "bg": "#e8c15a",
+      "color": "#4a3200",
+      "weight": 800,
+      "size": 20,
+      "radius": 12
+    },
+    "name": {
+      "color": "#222",
+      "weight": 700,
+      "size": 22
+    },
+    "type": {
+      "color": "#777",
+      "weight": 600,
+      "size": 14
+    },
+    "physical": {
+      "shape": "circle",
+      "fill": "#ffffff",
+      "color": "#d62828",
+      "weight": 800,
+      "size": 22
+    },
+    "magical": {
+      "shape": "circle",
+      "fill": "#ffffff",
+      "color": "#1e5fd6",
+      "weight": 800,
+      "size": 22
+    },
+    "dodge": {
+      "shape": "circle",
+      "fill": "#ffffff",
+      "color": "#1f8a3b",
+      "weight": 800,
+      "size": 22
+    },
+    "block": {
+      "shape": "circle",
+      "fill": "#ffffff",
+      "color": "#111111",
+      "weight": 800,
+      "size": 22
+    },
+    "attack": {
+      "shape": "circle",
+      "fill": "#ffffff",
+      "color": "#7b2fbf",
+      "weight": 800,
+      "size": 22
+    },
+    "defense": {
+      "shape": "circle",
+      "fill": "#ffffff",
+      "color": "#c8960c",
+      "weight": 800,
+      "size": 22
+    }
+  },
+  "templates": {
+    "Physical": {
+      "frame": "#ffffff",
+      "regions": [
+        {
+          "rect": [
+            5,
+            3,
+            22,
+            13
+          ],
+          "column": "rank",
+          "style": "rank",
+          "color": "#d62828"
+        },
+        {
+          "rect": [
+            5,
+            16,
+            22,
+            9
+          ],
+          "column": "suit",
+          "style": "pip",
+          "color": "#d62828"
+        },
+        {
+          "rect": [
+            15,
+            28,
+            70,
+            42
+          ],
+          "column": "suit",
+          "style": "center",
+          "color": "#d62828"
+        },
+        {
+          "rect": [
+            73,
+            75,
+            22,
+            9
+          ],
+          "column": "suit",
+          "style": "pip",
+          "color": "#d62828",
+          "rotate": 180,
+          "align": "start"
+        },
+        {
+          "rect": [
+            73,
+            84,
+            22,
+            13
+          ],
+          "column": "rank",
+          "style": "rank",
+          "color": "#d62828",
+          "rotate": 180,
+          "align": "start"
+        },
+        {
+          "rect": [
+            5,
+            86,
+            66,
+            10
+          ],
+          "column": "label",
+          "style": "label",
+          "color": "#d62828"
+        }
+      ]
+    },
+    "Magical": {
+      "frame": "#ffffff",
+      "regions": [
+        {
+          "rect": [
+            5,
+            3,
+            22,
+            13
+          ],
+          "column": "rank",
+          "style": "rank",
+          "color": "#1e5fd6"
+        },
+        {
+          "rect": [
+            5,
+            16,
+            22,
+            9
+          ],
+          "column": "suit",
+          "style": "pip",
+          "color": "#1e5fd6"
+        },
+        {
+          "rect": [
+            15,
+            28,
+            70,
+            42
+          ],
+          "column": "suit",
+          "style": "center",
+          "color": "#1e5fd6"
+        },
+        {
+          "rect": [
+            73,
+            75,
+            22,
+            9
+          ],
+          "column": "suit",
+          "style": "pip",
+          "color": "#1e5fd6",
+          "rotate": 180,
+          "align": "start"
+        },
+        {
+          "rect": [
+            73,
+            84,
+            22,
+            13
+          ],
+          "column": "rank",
+          "style": "rank",
+          "color": "#1e5fd6",
+          "rotate": 180,
+          "align": "start"
+        },
+        {
+          "rect": [
+            5,
+            86,
+            66,
+            10
+          ],
+          "column": "label",
+          "style": "label",
+          "color": "#1e5fd6"
+        }
+      ]
+    },
+    "Dodge": {
+      "frame": "#ffffff",
+      "regions": [
+        {
+          "rect": [
+            5,
+            3,
+            22,
+            13
+          ],
+          "column": "rank",
+          "style": "rank",
+          "color": "#1f8a3b"
+        },
+        {
+          "rect": [
+            5,
+            16,
+            22,
+            9
+          ],
+          "column": "suit",
+          "style": "pip",
+          "color": "#1f8a3b"
+        },
+        {
+          "rect": [
+            15,
+            28,
+            70,
+            42
+          ],
+          "column": "suit",
+          "style": "center",
+          "color": "#1f8a3b"
+        },
+        {
+          "rect": [
+            73,
+            75,
+            22,
+            9
+          ],
+          "column": "suit",
+          "style": "pip",
+          "color": "#1f8a3b",
+          "rotate": 180,
+          "align": "start"
+        },
+        {
+          "rect": [
+            73,
+            84,
+            22,
+            13
+          ],
+          "column": "rank",
+          "style": "rank",
+          "color": "#1f8a3b",
+          "rotate": 180,
+          "align": "start"
+        },
+        {
+          "rect": [
+            5,
+            86,
+            66,
+            10
+          ],
+          "column": "label",
+          "style": "label",
+          "color": "#1f8a3b"
+        }
+      ]
+    },
+    "Block": {
+      "frame": "#ffffff",
+      "regions": [
+        {
+          "rect": [
+            5,
+            3,
+            22,
+            13
+          ],
+          "column": "rank",
+          "style": "rank",
+          "color": "#111111"
+        },
+        {
+          "rect": [
+            5,
+            16,
+            22,
+            9
+          ],
+          "column": "suit",
+          "style": "pip",
+          "color": "#111111"
+        },
+        {
+          "rect": [
+            15,
+            28,
+            70,
+            42
+          ],
+          "column": "suit",
+          "style": "center",
+          "color": "#111111"
+        },
+        {
+          "rect": [
+            73,
+            75,
+            22,
+            9
+          ],
+          "column": "suit",
+          "style": "pip",
+          "color": "#111111",
+          "rotate": 180,
+          "align": "start"
+        },
+        {
+          "rect": [
+            73,
+            84,
+            22,
+            13
+          ],
+          "column": "rank",
+          "style": "rank",
+          "color": "#111111",
+          "rotate": 180,
+          "align": "start"
+        },
+        {
+          "rect": [
+            5,
+            86,
+            66,
+            10
+          ],
+          "column": "label",
+          "style": "label",
+          "color": "#111111"
+        }
+      ]
+    },
+    "Loot": {
+      "frame": "#ffffff",
+      "regions": [
+        {
+          "rect": [
+            5,
+            3,
+            22,
+            13
+          ],
+          "column": "rank",
+          "style": "rank",
+          "color": "#8a6514"
+        },
+        {
+          "rect": [
+            5,
+            16,
+            22,
+            9
+          ],
+          "column": "suit",
+          "style": "pip",
+          "color": "#8a6514"
+        },
+        {
+          "rect": [
+            15,
+            28,
+            70,
+            42
+          ],
+          "column": "suit",
+          "style": "center",
+          "color": "#8a6514"
+        },
+        {
+          "rect": [
+            73,
+            75,
+            22,
+            9
+          ],
+          "column": "suit",
+          "style": "pip",
+          "color": "#8a6514",
+          "rotate": 180,
+          "align": "start"
+        },
+        {
+          "rect": [
+            73,
+            84,
+            22,
+            13
+          ],
+          "column": "rank",
+          "style": "rank",
+          "color": "#8a6514",
+          "rotate": 180,
+          "align": "start"
+        },
+        {
+          "rect": [
+            5,
+            86,
+            66,
+            10
+          ],
+          "column": "label",
+          "style": "label",
+          "color": "#8a6514"
+        },
+        {
+          "rect": [
+            26,
+            72,
+            48,
+            10
+          ],
+          "column": "vp",
+          "style": "gold"
+        }
+      ]
+    },
+    "default": {
+      "frame": "#ffffff",
+      "regions": [
+        {
+          "rect": [
+            8,
+            4,
+            84,
+            10
+          ],
+          "column": "cardName",
+          "style": "name"
+        },
+        {
+          "rect": [
+            8,
+            14,
+            84,
+            6
+          ],
+          "column": "cardType",
+          "style": "type"
+        },
+        {
+          "rect": [
+            11,
+            26,
+            22,
+            15.714
+          ],
+          "column": "v1",
+          "style": "{t1}"
+        },
+        {
+          "rect": [
+            39,
+            26,
+            22,
+            15.714
+          ],
+          "column": "v2",
+          "style": "{t2}"
+        },
+        {
+          "rect": [
+            67,
+            26,
+            22,
+            15.714
+          ],
+          "column": "v3",
+          "style": "{t3}"
+        },
+        {
+          "rect": [
+            39,
+            78,
+            22,
+            15.714
+          ],
+          "column": "fv",
+          "style": "{ft}"
+        }
+      ]
+    }
+  }
+}

@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Card from "./Card";
 import "./Zone.css";
 import { useZoneTarget } from "components/Game/drag";
@@ -6,11 +6,23 @@ import { ZoneInfo } from "components/Game/scenario";
 import { CardZoneType } from "enums";
 import { BoardState, CardData } from "types";
 
+/** One entry in the zone's title menu. */
+export interface ZoneAction {
+  label: string;
+  onSelect: () => void;
+  disabled?: boolean;
+}
+
 interface ZoneProps {
   zone: ZoneInfo;
   cards: CardData[];
   board: BoardState;
   onRotateBy: (cardId: string, delta: number) => void;
+  activeCardId: string | null;
+  onHoverCard?: (cardId: string) => void;
+  onUnhoverCard?: (cardId: string) => void;
+  /** Actions offered from the zone's title. With none, the title is plain text. */
+  actions?: ZoneAction[];
 }
 
 const CLASS_FOR: Record<CardZoneType, string> = {
@@ -24,16 +36,64 @@ const CLASS_FOR: Record<CardZoneType, string> = {
  * target by virtue of registering its element; hit-testing happens in the drag
  * layer, in screen space.
  */
-const Zone: React.FC<ZoneProps> = ({ zone, cards, board, onRotateBy }) => {
+const Zone: React.FC<ZoneProps> = ({
+  zone, cards, board, onRotateBy, activeCardId, onHoverCard, onUnhoverCard, actions,
+}) => {
   const dropRef = useZoneTarget(zone.id);
   const zoneType = zone.type ?? CardZoneType.Row;
+
+  const [menuOpen, setMenuOpen] = useState(false);
+  const titleRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!menuOpen) return;
+    const close = (e: Event) => {
+      if (e instanceof KeyboardEvent && e.key !== "Escape") return;
+      if (e instanceof PointerEvent && titleRef.current?.contains(e.target as Node)) return;
+      setMenuOpen(false);
+    };
+    document.addEventListener("pointerdown", close);
+    document.addEventListener("keydown", close);
+    return () => {
+      document.removeEventListener("pointerdown", close);
+      document.removeEventListener("keydown", close);
+    };
+  }, [menuOpen]);
 
   // A stack shows only its top card; rows and columns show everything.
   const shown = zoneType === CardZoneType.Stack ? cards.slice(-1) : cards;
 
   return (
     <div className={`zone-container text-${zone.textPosition}`}>
-      <div className="zone-text">{zone.name || zone.id}</div>
+      <div className="zone-title" ref={titleRef}>
+        {actions?.length ? (
+          <>
+            <button
+              className="zone-text zone-menu-button"
+              aria-haspopup="menu"
+              aria-expanded={menuOpen}
+              onClick={() => setMenuOpen((open) => !open)}
+            >
+              {zone.name || zone.id}
+            </button>
+            {menuOpen && (
+              <div className="zone-menu" role="menu">
+                {actions.map((action) => (
+                  <button
+                    key={action.label}
+                    role="menuitem"
+                    disabled={action.disabled}
+                    onClick={() => { setMenuOpen(false); action.onSelect(); }}
+                  >
+                    {action.label}
+                  </button>
+                ))}
+              </div>
+            )}
+          </>
+        ) : (
+          <div className="zone-text">{zone.name || zone.id}</div>
+        )}
+      </div>
       <div
         ref={dropRef}
         className={`zone-drop ${CLASS_FOR[zoneType] ?? "row-zone"}`}
@@ -47,6 +107,9 @@ const Zone: React.FC<ZoneProps> = ({ zone, cards, board, onRotateBy }) => {
             card={card}
             state={board[String(card.id)]}
             onRotateBy={onRotateBy}
+            active={String(card.id) === activeCardId}
+            onHover={onHoverCard}
+            onUnhover={onUnhoverCard}
           />
         ))}
       </div>

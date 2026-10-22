@@ -117,6 +117,24 @@ export function Page({ cardData, gameSetup, scenario, onBoardChange }: PageProps
 
   /** Which seat is brought to the bottom of the screen. A view control, not game state. */
   const [viewSeat, setViewSeat] = useState(0);
+
+  /**
+   * The card the pointer is currently over. A view/interaction control, like
+   * `viewSeat` — never part of `BoardState`, never saved by Save Board.
+   */
+  const [activeCardId, setActiveCardId] = useState<string | null>(null);
+  // Mirrors `activeCardId` for the keydown handler below, so it never closes
+  // over a stale value between renders.
+  const activeCardRef = useRef<string | null>(null);
+  useEffect(() => { activeCardRef.current = activeCardId; }, [activeCardId]);
+
+  const hoverCard = useCallback((id: string) => setActiveCardId(id), []);
+  // Clears only if this card is still the current one, so a leave event from a
+  // card the pointer has already moved past can't clobber the next hover.
+  const unhoverCard = useCallback(
+    (id: string) => setActiveCardId((cur) => (cur === id ? null : cur)),
+    []
+  );
   /** Table setup is collapsed by default; only the view control stays out. */
   const [setupOpen, setSetupOpen] = useState(false);
   const playArea = useRef<PlayAreaHandle>(null);
@@ -225,6 +243,32 @@ export function Page({ cardData, gameSetup, scenario, onBoardChange }: PageProps
     });
   }, []);
 
+  /**
+   * Return to upright. An absolute set, not a delta: rotation is unbounded, so a
+   * card turned to 450 degrees must land on 0, not 450 mod 360.
+   */
+  const resetRotation = useCallback((cardId: string) => {
+    setBoard((prev) => {
+      const cur = prev[cardId];
+      if (!cur) return prev;
+      return { ...prev, [cardId]: { ...cur, rotation: 0 } };
+    });
+  }, []);
+
+  /** Randomise one zone's order. Fisher–Yates, so every ordering is equally likely. */
+  const shuffleZone = useCallback((zoneId: string) => {
+    setOrder((prev) => {
+      const list = prev[zoneId];
+      if (!list || list.length < 2) return prev;
+      const next = [...list];
+      for (let i = next.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [next[i], next[j]] = [next[j], next[i]];
+      }
+      return { ...prev, [zoneId]: next };
+    });
+  }, []);
+
   /** Plain click turns the card; Ctrl/Cmd + click flips it. */
   const clickCard = useCallback(
     (cardId: string, mods: { ctrlKey: boolean; metaKey: boolean }) => {
@@ -233,6 +277,59 @@ export function Page({ cardData, gameSetup, scenario, onBoardChange }: PageProps
     },
     [rotateBy, toggleFace]
   );
+
+  /**
+   * Nudge a card one slot earlier or later within its own zone's order — a
+   * keyboard-only equivalent of dragging it past its neighbour. A free card (no
+   * zone) has no order to move within, so this is a no-op for it.
+   */
+  const moveInZone = useCallback((cardId: string, direction: -1 | 1) => {
+    const zone = board[cardId]?.zone;
+    if (!zone) return;
+    setOrder((prev) => {
+      const list = prev[zone];
+      const at = list?.indexOf(cardId) ?? -1;
+      if (at === -1) return prev;
+      const to = Math.max(0, Math.min(list.length - 1, at + direction));
+      if (to === at) return prev;
+      const next = [...list];
+      next.splice(at, 1);
+      next.splice(to, 0, cardId);
+      return { ...prev, [zone]: next };
+    });
+  }, [board]);
+
+  /**
+   * Keyboard equivalents of the card gestures above, aimed at whichever card the
+   * pointer is currently over. WASD and QE mirror the arrow keys and F, for a
+   * one-handed left-hand layout. Ignored while a modifier key is held (so Ctrl+F
+   * doesn't hijack Find, Alt+Left doesn't hijack back) or while focus sits in a
+   * form control (so the table-size inputs keep their native arrow-key behaviour).
+   */
+  useEffect(() => {
+    const isFormField = (el: Element | null) =>
+      !!el && ["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName);
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      const cardId = activeCardRef.current;
+      if (!cardId || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (isFormField(document.activeElement)) return;
+
+      switch (e.key) {
+        case "ArrowLeft": case "q": case "Q": e.preventDefault(); rotateBy(cardId, -90); break;
+        case "ArrowRight": case "e": case "E": e.preventDefault(); rotateBy(cardId, 90); break;
+        case "ArrowUp": case "w": case "W": e.preventDefault(); rotateBy(cardId, 180); break;
+        case "ArrowDown": case "s": case "S": e.preventDefault(); resetRotation(cardId); break;
+        case "f": case "F": e.preventDefault(); toggleFace(cardId); break;
+        case "a": case "A": e.preventDefault(); moveInZone(cardId, -1); break;
+        case "d": case "D": e.preventDefault(); moveInZone(cardId, 1); break;
+        default: return;
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [rotateBy, resetRotation, toggleFace, moveInZone]);
 
   /**
    * A card was released. Inside a zone it joins that zone's order; anywhere else it
@@ -324,6 +421,14 @@ export function Page({ cardData, gameSetup, scenario, onBoardChange }: PageProps
             cards={cardsByZone[zone.id] ?? NO_CARDS}
             board={board}
             onRotateBy={rotateBy}
+            activeCardId={activeCardId}
+            onHoverCard={hoverCard}
+            onUnhoverCard={unhoverCard}
+            actions={[{
+              label: "Shuffle",
+              onSelect: () => shuffleZone(zone.id),
+              disabled: (cardsByZone[zone.id]?.length ?? 0) < 2,
+            }]}
           />
         ))}
       </div>
@@ -517,7 +622,14 @@ export function Page({ cardData, gameSetup, scenario, onBoardChange }: PageProps
               /* x/y is the card centre, so pull back by half its own size */
               style={{ transform: `translate(-50%, -50%) translate(${s?.x ?? 0}px, ${s?.y ?? 0}px)` }}
             >
-              <Card card={card} state={s} onRotateBy={rotateBy} />
+              <Card
+                card={card}
+                state={s}
+                onRotateBy={rotateBy}
+                active={String(card.id) === activeCardId}
+                onHover={hoverCard}
+                onUnhover={unhoverCard}
+              />
             </div>
           );
         })}

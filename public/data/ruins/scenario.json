@@ -1,0 +1,43 @@
+{
+  "schema": "cardgame.scenario/v1",
+  "name": "Ruins solo",
+  "players": 1,
+  "defaults": {
+    "zone": "Dungeon-Room Deck",
+    "byType": {
+      "Physical": {
+        "zone": "Deck",
+        "player": 1,
+        "faceUp": false
+      },
+      "Magical": {
+        "zone": "Deck",
+        "player": 1,
+        "faceUp": false
+      },
+      "Dodge": {
+        "zone": "Deck",
+        "player": 1,
+        "faceUp": false
+      },
+      "Block": {
+        "zone": "Deck",
+        "player": 1,
+        "faceUp": false
+      },
+      "Loot": {
+        "zone": "Dungeon-Loot Deck",
+        "faceUp": false
+      },
+      "Enemy": {
+        "zone": "Dungeon-Room Deck",
+        "faceUp": false
+      },
+      "Trap": {
+        "zone": "Dungeon-Room Deck",
+        "faceUp": false
+      }
+    }
+  },
+  "placements": []
+}

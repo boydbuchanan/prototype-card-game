@@ -1,5 +1,6 @@
 import React from "react";
 import { CardData, CardTemplate as TemplateDef, CardTemplates, Region, RegionStyle } from "types";
+import { shapeSvg } from "./shapes";
 import "./CardTemplate.css";
 
 function isImageUrl(v: string) {
@@ -27,16 +28,25 @@ function rotationStyle(rotate: number = 0): React.CSSProperties {
   }
 }
 
-/** Named style, or an inline one; keys on the region itself override either. */
-function resolveStyle(region: Region, styles: Record<string, RegionStyle> = {}): RegionStyle {
-  const named = typeof region.style === "string" ? styles[region.style] : region.style;
-  const { bg, color, size, weight, align } = region;
-  const own: RegionStyle = {};
-  if (bg !== undefined) own.bg = bg;
-  if (color !== undefined) own.color = color;
-  if (size !== undefined) own.size = size;
-  if (weight !== undefined) own.weight = weight;
-  if (align !== undefined) own.align = align;
+const STYLE_KEYS = [
+  "bg", "color", "size", "weight", "align", "radius",
+  "shape", "fill", "stroke", "strokeWidth", "orientation",
+] as const;
+
+/**
+ * Named style, or an inline one; keys on the region itself override either.
+ * "{t1}" in a style name becomes that card's t1 cell, so a card can pick the style.
+ */
+function resolveStyle(
+  region: Region,
+  styles: Record<string, RegionStyle> = {},
+  card?: CardData
+): RegionStyle {
+  const named = typeof region.style === "string"
+    ? styles[region.style.replace(/\{(\w+)\}/g, (_, col) => String(card?.[col] ?? ""))]
+    : region.style;
+  const own: Record<string, unknown> = {};
+  STYLE_KEYS.forEach((k) => { if (region[k] !== undefined) own[k] = region[k]; });
   return { ...(named || {}), ...own };
 }
 
@@ -52,7 +62,8 @@ const CardTemplateContent: React.FC<Props> = ({ card, template, templates }) => 
   return (
     <div className="card-template" style={backgroundStyle(template.frame)}>
       {template.regions.map((region, i) => {
-        const s = resolveStyle(region, styles);
+        const s = resolveStyle(region, styles, card);
+        const shape = s.shape && shapeSvg({ ...s, shape: s.shape, stroke: s.stroke ?? s.color });
         const [x, y, w, h] = region.rect;
         const value = region.column ? card[region.column] : undefined;
 
@@ -65,7 +76,10 @@ const CardTemplateContent: React.FC<Props> = ({ card, template, templates }) => 
               top: `${y}%`,
               width: `${w}%`,
               height: `${h}%`,
-              ...backgroundStyle(s.bg),
+              ...(s.radius ? { borderRadius: `${s.radius}px` } : {}),
+              ...(shape
+                ? { backgroundImage: `url("data:image/svg+xml,${encodeURIComponent(shape).replace(/[()]/g, (c) => `%${c.charCodeAt(0).toString(16)}`)}")` }
+                : backgroundStyle(s.bg)),
             }}
           >
             {value != null && value !== "" && (
