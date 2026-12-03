@@ -1,0 +1,82 @@
+{
+  "Players": 1,
+  "TableShape": "rectangle",
+  "SharedZones": [
+    {
+      "RowName": "Dungeon",
+      "Zones": [
+        {
+          "Name": "Room Deck",
+          "CardDisplay": "faceDown",
+          "ZoneType": 0,
+          "TextPosition": "top"
+        },
+        {
+          "Name": "Room",
+          "CardDisplay": "both",
+          "ZoneType": 1,
+          "TextPosition": "top"
+        },
+        {
+          "Name": "Room Discard",
+          "CardDisplay": "faceUp",
+          "ZoneType": 0,
+          "TextPosition": "top"
+        },
+        {
+          "Name": "Loot Deck",
+          "CardDisplay": "faceDown",
+          "ZoneType": 0,
+          "TextPosition": "top"
+        }
+      ]
+    }
+  ],
+  "PlayerZones": [
+    {
+      "RowName": "Table",
+      "Zones": [
+        {
+          "Name": "Play",
+          "CardDisplay": "both",
+          "ZoneType": 1,
+          "TextPosition": "left"
+        },
+        {
+          "Name": "Discard",
+          "CardDisplay": "faceUp",
+          "ZoneType": 0,
+          "TextPosition": "right"
+        },
+        {
+          "Name": "Winnings",
+          "CardDisplay": "faceUp",
+          "ZoneType": 0,
+          "TextPosition": "right"
+        }
+      ]
+    },
+    {
+      "RowName": "Player",
+      "OnTable": false,
+      "Zones": [
+        {
+          "Name": "Deck",
+          "CardDisplay": "faceDown",
+          "ZoneType": 0,
+          "TextPosition": "left"
+        },
+        {
+          "Name": "Hand",
+          "CardDisplay": "both",
+          "ZoneType": 1,
+          "TextPosition": "left"
+        }
+      ]
+    }
+  ],
+  "TableSize": {
+    "width": 90,
+    "height": 60
+  }
+}
