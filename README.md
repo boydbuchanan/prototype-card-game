@@ -242,9 +242,3 @@ game setup.
 
 - [Vite documentation](https://vite.dev/guide/)
 - [React documentation](https://react.dev/)
-
-## Attribution
-
-This is a modified version of https://github.com/poeticmatter/card-game-prototype
-
-I aimed to move to typescript, and created customizable game setup with more drag and drop zones and added features, such as Zone sorting and card rotations.

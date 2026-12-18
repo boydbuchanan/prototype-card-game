@@ -47,10 +47,6 @@ function App() {
     { state: {}, order: {}, players: 1 }
   );
 
-  // Everything the project ships, loaded once. Templates and the scenario are
-  // optional: without them cards render blank, or fall back to the first zone.
-  // `?data=ruins` loads public/data/ruins/ instead of the sample data; a named
-  // set also ships its own gameSetup.json, and may split its cards into decks.
   useEffect(() => {
     const set = new URLSearchParams(window.location.search).get('data');
     const dir = set ? `data/${encodeURIComponent(set)}` : 'data';
@@ -94,7 +90,6 @@ function App() {
         <header className="app-header">
           <PlayingCardsLogo size={28} />
           <span className="app-title">Prototyping Card Game</span>
-          <span className="app-byline">by <strong>Boyd Buchanan</strong></span>
           <nav className="app-nav">
             <Link to="/" className="nav-link">Home</Link>
             <Link to="/info" className="nav-link">Info</Link>
@@ -124,7 +119,7 @@ function App() {
                   }}>
                     Cards (zip)
                   </MenuItem>
-                  {/* Filename is case-sensitive on GitHub Pages */}
+
                   <MenuItem onClick={() => { downloadUrl(asset(`${dataDir}/gameSetup.json`), 'gameSetup.json'); close(); }}>
                     GameSetup JSON
                   </MenuItem>
