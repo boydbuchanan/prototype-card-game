@@ -51,9 +51,9 @@
       "OnTable": false
     }
   ],
-  "TrayZones": [
+  "FloatingZones": [
     {
-      "RowName": "Tray",
+      "RowName": "Floating",
       "Zones": [
         {
           "Name": "Tokens",

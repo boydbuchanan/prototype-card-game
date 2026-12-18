@@ -1,0 +1,8 @@
+{
+  "schema": "cardgame.scenario/v1",
+  "name": "Texas Hold'em",
+  "players": 6,
+  "defaults": {
+    "zone": "Shared-Deck"
+  }
+}
