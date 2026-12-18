@@ -18,7 +18,7 @@ const game: GameSetup = {
       { Name: "Hand", CardDisplay: CardFace.Both, ZoneType: CardZoneType.Row, TextPosition: Position.Left },
     ],
   }],
-  TrayZones: [],
+  FloatingZones: [],
 };
 
 const cards: CardData[] = [1, 2, 3, 4].map((n) => ({
@@ -31,7 +31,7 @@ describe("zone ids", () => {
   test("listZones and zoneRows mint the same ids", () => {
     const fromRows = [
       ...zoneRows(game, "shared").flatMap((r) => r.zones),
-      ...zoneRows(game, "tray").flatMap((r) => r.zones),
+      ...zoneRows(game, "floating").flatMap((r) => r.zones),
       ...zoneRows(game, "player", 1).flatMap((r) => r.zones),
       ...zoneRows(game, "player", 2).flatMap((r) => r.zones),
     ].map((z) => z.id);

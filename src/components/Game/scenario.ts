@@ -11,9 +11,9 @@ export function sharedZoneId(rowName: string, zoneName: string) {
   return `${rowName}-${zoneName}`;
 }
 
-/** Tray zones are screen-fixed and shared, so they need no row or player namespace. */
-export function trayZoneId(zoneName: string) {
-  return `Tray-${zoneName}`;
+/** Floating zones are screen-fixed and shared, so they need no row or player namespace. */
+export function floatingZoneId(zoneName: string) {
+  return `Floating-${zoneName}`;
 }
 export function playerZoneId(zoneName: string, player: number) {
   return `${zoneName}-${player}`;
@@ -24,7 +24,7 @@ function resolveZone(zone: string, player?: number) {
   return player ? playerZoneId(zone, player) : zone;
 }
 
-export type ZoneScope = "shared" | "tray" | "player";
+export type ZoneScope = "shared" | "floating" | "player";
 
 export interface ZoneInfo {
   id: string;
@@ -46,14 +46,14 @@ export interface ZoneRow {
 }
 
 function zoneIdFor(scope: ZoneScope, rowName: string, zoneName: string, player?: number) {
-  if (scope === "tray") return trayZoneId(zoneName);
+  if (scope === "floating") return floatingZoneId(zoneName);
   if (scope === "player") return playerZoneId(zoneName, player ?? 1);
   return sharedZoneId(rowName, zoneName);
 }
 
 function rowsFor(game: GameSetup, scope: ZoneScope): RowSetup[] {
   if (scope === "shared") return game.SharedZones ?? [];
-  if (scope === "tray") return game.TrayZones ?? [];
+  if (scope === "floating") return game.FloatingZones ?? [];
   return game.PlayerZones ?? [];
 }
 
@@ -93,7 +93,7 @@ export function listZones(game: GameSetup, players = playerCount(game)): ZoneInf
   const push = (rows: ZoneRow[]) => rows.forEach((r) => zones.push(...r.zones));
 
   push(zoneRows(game, "shared"));
-  push(zoneRows(game, "tray"));
+  push(zoneRows(game, "floating"));
   for (let p = 1; p <= Math.max(1, players); p++) push(zoneRows(game, "player", p));
   return zones;
 }

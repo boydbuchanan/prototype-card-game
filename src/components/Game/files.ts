@@ -1,5 +1,6 @@
 import Papa from "papaparse";
 import { CardData } from "types";
+import { makeZip } from "./zip";
 
 /** A path inside `public/`, resolved against whatever base the app is served from. */
 export const asset = (path: string) => `${import.meta.env.BASE_URL}${path}`;
@@ -34,9 +35,13 @@ export function fetchOptionalJson<T>(path: string): Promise<T | null> {
  * with only the columns that deck needs; without it the set is a single `cards.csv`.
  * Cards from every deck share one catalogue, so `id` must be unique across them.
  */
-export async function loadCards(dir: string): Promise<CardData[]> {
+export async function cardFiles(dir: string): Promise<string[]> {
   const decks = await fetchOptionalJson<string[]>(`${dir}/decks.json`);
-  const files = Array.isArray(decks) && decks.length ? decks : ["cards.csv"];
+  return Array.isArray(decks) && decks.length ? decks : ["cards.csv"];
+}
+
+export async function loadCards(dir: string): Promise<CardData[]> {
+  const files = await cardFiles(dir);
   const lists = await Promise.all(
     files.map(async (file) => {
       const text = await fetch(asset(`${dir}/${file}`)).then((r) => r.text());
@@ -44,6 +49,21 @@ export async function loadCards(dir: string): Promise<CardData[]> {
     })
   );
   return lists.flat();
+}
+
+/** Every card CSV of a data set, each as its own file, in one zip. */
+export async function downloadCardsZip(dir: string, filename = "cards.zip") {
+  const files = await cardFiles(dir);
+  const entries = await Promise.all(
+    files.map(async (file) => {
+      const res = await fetch(asset(`${dir}/${file}`));
+      if (!res.ok) throw new Error(`${file}: ${res.status}`);
+      return { name: file, content: await res.text() };
+    })
+  );
+  const url = URL.createObjectURL(new Blob([makeZip(entries)], { type: "application/zip" }));
+  saveAs(url, filename);
+  URL.revokeObjectURL(url);
 }
 
 /**

@@ -109,7 +109,7 @@
 
 .player-zone-row,
 .shared-zone-row,
-.tray-row {
+.floating-row {
   display: flex;
   justify-content: center;
   align-items: flex-start;

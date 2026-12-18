@@ -1,0 +1,1394 @@
+{
+  "schema": "cardgame.templates/v1",
+  "card": {
+    "width": 250,
+    "height": 350,
+    "radius": 12
+  },
+  "styles": {
+    "faceFrame": {
+      "bg": "#fbf3dc",
+      "radius": 8
+    },
+    "rank-red": {
+      "color": "#c62828",
+      "size": 28,
+      "weight": 800
+    },
+    "suit-red": {
+      "color": "#c62828",
+      "size": 24,
+      "weight": 700
+    },
+    "pip-red": {
+      "color": "#c62828",
+      "size": 38,
+      "weight": 700
+    },
+    "ace-red": {
+      "color": "#c62828",
+      "size": 120,
+      "weight": 700
+    },
+    "face-red": {
+      "color": "#c62828",
+      "size": 120,
+      "weight": 800
+    },
+    "facepip-red": {
+      "color": "#c62828",
+      "size": 30,
+      "weight": 700
+    },
+    "rank-black": {
+      "color": "#17171a",
+      "size": 28,
+      "weight": 800
+    },
+    "suit-black": {
+      "color": "#17171a",
+      "size": 24,
+      "weight": 700
+    },
+    "pip-black": {
+      "color": "#17171a",
+      "size": 38,
+      "weight": 700
+    },
+    "ace-black": {
+      "color": "#17171a",
+      "size": 120,
+      "weight": 700
+    },
+    "face-black": {
+      "color": "#17171a",
+      "size": 120,
+      "weight": 800
+    },
+    "facepip-black": {
+      "color": "#17171a",
+      "size": 30,
+      "weight": 700
+    }
+  },
+  "templates": {
+    "Ace": {
+      "frame": "#fffef9",
+      "regions": [
+        {
+          "rect": [
+            3,
+            2,
+            16,
+            9
+          ],
+          "column": "rank",
+          "style": "rank-{color}"
+        },
+        {
+          "rect": [
+            3,
+            11,
+            16,
+            8
+          ],
+          "column": "suit",
+          "style": "suit-{color}"
+        },
+        {
+          "rect": [
+            81,
+            81,
+            16,
+            8
+          ],
+          "column": "suit",
+          "style": "suit-{color}",
+          "rotate": 180
+        },
+        {
+          "rect": [
+            81,
+            89,
+            16,
+            9
+          ],
+          "column": "rank",
+          "style": "rank-{color}",
+          "rotate": 180
+        },
+        {
+          "rect": [
+            20,
+            32,
+            60,
+            36
+          ],
+          "column": "suit",
+          "style": "ace-{color}"
+        }
+      ]
+    },
+    "Two": {
+      "frame": "#fffef9",
+      "regions": [
+        {
+          "rect": [
+            3,
+            2,
+            16,
+            9
+          ],
+          "column": "rank",
+          "style": "rank-{color}"
+        },
+        {
+          "rect": [
+            3,
+            11,
+            16,
+            8
+          ],
+          "column": "suit",
+          "style": "suit-{color}"
+        },
+        {
+          "rect": [
+            81,
+            81,
+            16,
+            8
+          ],
+          "column": "suit",
+          "style": "suit-{color}",
+          "rotate": 180
+        },
+        {
+          "rect": [
+            81,
+            89,
+            16,
+            9
+          ],
+          "column": "rank",
+          "style": "rank-{color}",
+          "rotate": 180
+        },
+        {
+          "rect": [
+            40,
+            10.5,
+            20,
+            13
+          ],
+          "column": "suit",
+          "style": "pip-{color}"
+        },
+        {
+          "rect": [
+            40,
+            76.5,
+            20,
+            13
+          ],
+          "column": "suit",
+          "style": "pip-{color}",
+          "rotate": 180
+        }
+      ]
+    },
+    "Three": {
+      "frame": "#fffef9",
+      "regions": [
+        {
+          "rect": [
+            3,
+            2,
+            16,
+            9
+          ],
+          "column": "rank",
+          "style": "rank-{color}"
+        },
+        {
+          "rect": [
+            3,
+            11,
+            16,
+            8
+          ],
+          "column": "suit",
+          "style": "suit-{color}"
+        },
+        {
+          "rect": [
+            81,
+            81,
+            16,
+            8
+          ],
+          "column": "suit",
+          "style": "suit-{color}",
+          "rotate": 180
+        },
+        {
+          "rect": [
+            81,
+            89,
+            16,
+            9
+          ],
+          "column": "rank",
+          "style": "rank-{color}",
+          "rotate": 180
+        },
+        {
+          "rect": [
+            40,
+            10.5,
+            20,
+            13
+          ],
+          "column": "suit",
+          "style": "pip-{color}"
+        },
+        {
+          "rect": [
+            40,
+            43.5,
+            20,
+            13
+          ],
+          "column": "suit",
+          "style": "pip-{color}"
+        },
+        {
+          "rect": [
+            40,
+            76.5,
+            20,
+            13
+          ],
+          "column": "suit",
+          "style": "pip-{color}",
+          "rotate": 180
+        }
+      ]
+    },
+    "Four": {
+      "frame": "#fffef9",
+      "regions": [
+        {
+          "rect": [
+            3,
+            2,
+            16,
+            9
+          ],
+          "column": "rank",
+          "style": "rank-{color}"
+        },
+        {
+          "rect": [
+            3,
+            11,
+            16,
+            8
+          ],
+          "column": "suit",
+          "style": "suit-{color}"
+        },
+        {
+          "rect": [
+            81,
+            81,
+            16,
+            8
+          ],
+          "column": "suit",
+          "style": "suit-{color}",
+          "rotate": 180
+        },
+        {
+          "rect": [
+            81,
+            89,
+            16,
+            9
+          ],
+          "column": "rank",
+          "style": "rank-{color}",
+          "rotate": 180
+        },
+        {
+          "rect": [
+            21,
+            10.5,
+            20,
+            13
+          ],
+          "column": "suit",
+          "style": "pip-{color}"
+        },
+        {
+          "rect": [
+            59,
+            10.5,
+            20,
+            13
+          ],
+          "column": "suit",
+          "style": "pip-{color}"
+        },
+        {
+          "rect": [
+            21,
+            76.5,
+            20,
+            13
+          ],
+          "column": "suit",
+          "style": "pip-{color}",
+          "rotate": 180
+        },
+        {
+          "rect": [
+            59,
+            76.5,
+            20,
+            13
+          ],
+          "column": "suit",
+          "style": "pip-{color}",
+          "rotate": 180
+        }
+      ]
+    },
+    "Five": {
+      "frame": "#fffef9",
+      "regions": [
+        {
+          "rect": [
+            3,
+            2,
+            16,
+            9
+          ],
+          "column": "rank",
+          "style": "rank-{color}"
+        },
+        {
+          "rect": [
+            3,
+            11,
+            16,
+            8
+          ],
+          "column": "suit",
+          "style": "suit-{color}"
+        },
+        {
+          "rect": [
+            81,
+            81,
+            16,
+            8
+          ],
+          "column": "suit",
+          "style": "suit-{color}",
+          "rotate": 180
+        },
+        {
+          "rect": [
+            81,
+            89,
+            16,
+            9
+          ],
+          "column": "rank",
+          "style": "rank-{color}",
+          "rotate": 180
+        },
+        {
+          "rect": [
+            21,
+            10.5,
+            20,
+            13
+          ],
+          "column": "suit",
+          "style": "pip-{color}"
+        },
+        {
+          "rect": [
+            59,
+            10.5,
+            20,
+            13
+          ],
+          "column": "suit",
+          "style": "pip-{color}"
+        },
+        {
+          "rect": [
+            40,
+            43.5,
+            20,
+            13
+          ],
+          "column": "suit",
+          "style": "pip-{color}"
+        },
+        {
+          "rect": [
+            21,
+            76.5,
+            20,
+            13
+          ],
+          "column": "suit",
+          "style": "pip-{color}",
+          "rotate": 180
+        },
+        {
+          "rect": [
+            59,
+            76.5,
+            20,
+            13
+          ],
+          "column": "suit",
+          "style": "pip-{color}",
+          "rotate": 180
+        }
+      ]
+    },
+    "Six": {
+      "frame": "#fffef9",
+      "regions": [
+        {
+          "rect": [
+            3,
+            2,
+            16,
+            9
+          ],
+          "column": "rank",
+          "style": "rank-{color}"
+        },
+        {
+          "rect": [
+            3,
+            11,
+            16,
+            8
+          ],
+          "column": "suit",
+          "style": "suit-{color}"
+        },
+        {
+          "rect": [
+            81,
+            81,
+            16,
+            8
+          ],
+          "column": "suit",
+          "style": "suit-{color}",
+          "rotate": 180
+        },
+        {
+          "rect": [
+            81,
+            89,
+            16,
+            9
+          ],
+          "column": "rank",
+          "style": "rank-{color}",
+          "rotate": 180
+        },
+        {
+          "rect": [
+            21,
+            10.5,
+            20,
+            13
+          ],
+          "column": "suit",
+          "style": "pip-{color}"
+        },
+        {
+          "rect": [
+            59,
+            10.5,
+            20,
+            13
+          ],
+          "column": "suit",
+          "style": "pip-{color}"
+        },
+        {
+          "rect": [
+            21,
+            43.5,
+            20,
+            13
+          ],
+          "column": "suit",
+          "style": "pip-{color}"
+        },
+        {
+          "rect": [
+            59,
+            43.5,
+            20,
+            13
+          ],
+          "column": "suit",
+          "style": "pip-{color}"
+        },
+        {
+          "rect": [
+            21,
+            76.5,
+            20,
+            13
+          ],
+          "column": "suit",
+          "style": "pip-{color}",
+          "rotate": 180
+        },
+        {
+          "rect": [
+            59,
+            76.5,
+            20,
+            13
+          ],
+          "column": "suit",
+          "style": "pip-{color}",
+          "rotate": 180
+        }
+      ]
+    },
+    "Seven": {
+      "frame": "#fffef9",
+      "regions": [
+        {
+          "rect": [
+            3,
+            2,
+            16,
+            9
+          ],
+          "column": "rank",
+          "style": "rank-{color}"
+        },
+        {
+          "rect": [
+            3,
+            11,
+            16,
+            8
+          ],
+          "column": "suit",
+          "style": "suit-{color}"
+        },
+        {
+          "rect": [
+            81,
+            81,
+            16,
+            8
+          ],
+          "column": "suit",
+          "style": "suit-{color}",
+          "rotate": 180
+        },
+        {
+          "rect": [
+            81,
+            89,
+            16,
+            9
+          ],
+          "column": "rank",
+          "style": "rank-{color}",
+          "rotate": 180
+        },
+        {
+          "rect": [
+            21,
+            10.5,
+            20,
+            13
+          ],
+          "column": "suit",
+          "style": "pip-{color}"
+        },
+        {
+          "rect": [
+            59,
+            10.5,
+            20,
+            13
+          ],
+          "column": "suit",
+          "style": "pip-{color}"
+        },
+        {
+          "rect": [
+            40,
+            27,
+            20,
+            13
+          ],
+          "column": "suit",
+          "style": "pip-{color}"
+        },
+        {
+          "rect": [
+            21,
+            43.5,
+            20,
+            13
+          ],
+          "column": "suit",
+          "style": "pip-{color}"
+        },
+        {
+          "rect": [
+            59,
+            43.5,
+            20,
+            13
+          ],
+          "column": "suit",
+          "style": "pip-{color}"
+        },
+        {
+          "rect": [
+            21,
+            76.5,
+            20,
+            13
+          ],
+          "column": "suit",
+          "style": "pip-{color}",
+          "rotate": 180
+        },
+        {
+          "rect": [
+            59,
+            76.5,
+            20,
+            13
+          ],
+          "column": "suit",
+          "style": "pip-{color}",
+          "rotate": 180
+        }
+      ]
+    },
+    "Eight": {
+      "frame": "#fffef9",
+      "regions": [
+        {
+          "rect": [
+            3,
+            2,
+            16,
+            9
+          ],
+          "column": "rank",
+          "style": "rank-{color}"
+        },
+        {
+          "rect": [
+            3,
+            11,
+            16,
+            8
+          ],
+          "column": "suit",
+          "style": "suit-{color}"
+        },
+        {
+          "rect": [
+            81,
+            81,
+            16,
+            8
+          ],
+          "column": "suit",
+          "style": "suit-{color}",
+          "rotate": 180
+        },
+        {
+          "rect": [
+            81,
+            89,
+            16,
+            9
+          ],
+          "column": "rank",
+          "style": "rank-{color}",
+          "rotate": 180
+        },
+        {
+          "rect": [
+            21,
+            10.5,
+            20,
+            13
+          ],
+          "column": "suit",
+          "style": "pip-{color}"
+        },
+        {
+          "rect": [
+            59,
+            10.5,
+            20,
+            13
+          ],
+          "column": "suit",
+          "style": "pip-{color}"
+        },
+        {
+          "rect": [
+            40,
+            27,
+            20,
+            13
+          ],
+          "column": "suit",
+          "style": "pip-{color}"
+        },
+        {
+          "rect": [
+            21,
+            43.5,
+            20,
+            13
+          ],
+          "column": "suit",
+          "style": "pip-{color}"
+        },
+        {
+          "rect": [
+            59,
+            43.5,
+            20,
+            13
+          ],
+          "column": "suit",
+          "style": "pip-{color}"
+        },
+        {
+          "rect": [
+            40,
+            60,
+            20,
+            13
+          ],
+          "column": "suit",
+          "style": "pip-{color}",
+          "rotate": 180
+        },
+        {
+          "rect": [
+            21,
+            76.5,
+            20,
+            13
+          ],
+          "column": "suit",
+          "style": "pip-{color}",
+          "rotate": 180
+        },
+        {
+          "rect": [
+            59,
+            76.5,
+            20,
+            13
+          ],
+          "column": "suit",
+          "style": "pip-{color}",
+          "rotate": 180
+        }
+      ]
+    },
+    "Nine": {
+      "frame": "#fffef9",
+      "regions": [
+        {
+          "rect": [
+            3,
+            2,
+            16,
+            9
+          ],
+          "column": "rank",
+          "style": "rank-{color}"
+        },
+        {
+          "rect": [
+            3,
+            11,
+            16,
+            8
+          ],
+          "column": "suit",
+          "style": "suit-{color}"
+        },
+        {
+          "rect": [
+            81,
+            81,
+            16,
+            8
+          ],
+          "column": "suit",
+          "style": "suit-{color}",
+          "rotate": 180
+        },
+        {
+          "rect": [
+            81,
+            89,
+            16,
+            9
+          ],
+          "column": "rank",
+          "style": "rank-{color}",
+          "rotate": 180
+        },
+        {
+          "rect": [
+            21,
+            10.5,
+            20,
+            13
+          ],
+          "column": "suit",
+          "style": "pip-{color}"
+        },
+        {
+          "rect": [
+            59,
+            10.5,
+            20,
+            13
+          ],
+          "column": "suit",
+          "style": "pip-{color}"
+        },
+        {
+          "rect": [
+            21,
+            32.5,
+            20,
+            13
+          ],
+          "column": "suit",
+          "style": "pip-{color}"
+        },
+        {
+          "rect": [
+            59,
+            32.5,
+            20,
+            13
+          ],
+          "column": "suit",
+          "style": "pip-{color}"
+        },
+        {
+          "rect": [
+            40,
+            43.5,
+            20,
+            13
+          ],
+          "column": "suit",
+          "style": "pip-{color}"
+        },
+        {
+          "rect": [
+            21,
+            54.5,
+            20,
+            13
+          ],
+          "column": "suit",
+          "style": "pip-{color}",
+          "rotate": 180
+        },
+        {
+          "rect": [
+            59,
+            54.5,
+            20,
+            13
+          ],
+          "column": "suit",
+          "style": "pip-{color}",
+          "rotate": 180
+        },
+        {
+          "rect": [
+            21,
+            76.5,
+            20,
+            13
+          ],
+          "column": "suit",
+          "style": "pip-{color}",
+          "rotate": 180
+        },
+        {
+          "rect": [
+            59,
+            76.5,
+            20,
+            13
+          ],
+          "column": "suit",
+          "style": "pip-{color}",
+          "rotate": 180
+        }
+      ]
+    },
+    "Ten": {
+      "frame": "#fffef9",
+      "regions": [
+        {
+          "rect": [
+            3,
+            2,
+            16,
+            9
+          ],
+          "column": "rank",
+          "style": "rank-{color}"
+        },
+        {
+          "rect": [
+            3,
+            11,
+            16,
+            8
+          ],
+          "column": "suit",
+          "style": "suit-{color}"
+        },
+        {
+          "rect": [
+            81,
+            81,
+            16,
+            8
+          ],
+          "column": "suit",
+          "style": "suit-{color}",
+          "rotate": 180
+        },
+        {
+          "rect": [
+            81,
+            89,
+            16,
+            9
+          ],
+          "column": "rank",
+          "style": "rank-{color}",
+          "rotate": 180
+        },
+        {
+          "rect": [
+            21,
+            10.5,
+            20,
+            13
+          ],
+          "column": "suit",
+          "style": "pip-{color}"
+        },
+        {
+          "rect": [
+            59,
+            10.5,
+            20,
+            13
+          ],
+          "column": "suit",
+          "style": "pip-{color}"
+        },
+        {
+          "rect": [
+            40,
+            21.5,
+            20,
+            13
+          ],
+          "column": "suit",
+          "style": "pip-{color}"
+        },
+        {
+          "rect": [
+            21,
+            32.5,
+            20,
+            13
+          ],
+          "column": "suit",
+          "style": "pip-{color}"
+        },
+        {
+          "rect": [
+            59,
+            32.5,
+            20,
+            13
+          ],
+          "column": "suit",
+          "style": "pip-{color}"
+        },
+        {
+          "rect": [
+            21,
+            54.5,
+            20,
+            13
+          ],
+          "column": "suit",
+          "style": "pip-{color}",
+          "rotate": 180
+        },
+        {
+          "rect": [
+            59,
+            54.5,
+            20,
+            13
+          ],
+          "column": "suit",
+          "style": "pip-{color}",
+          "rotate": 180
+        },
+        {
+          "rect": [
+            40,
+            65.5,
+            20,
+            13
+          ],
+          "column": "suit",
+          "style": "pip-{color}",
+          "rotate": 180
+        },
+        {
+          "rect": [
+            21,
+            76.5,
+            20,
+            13
+          ],
+          "column": "suit",
+          "style": "pip-{color}",
+          "rotate": 180
+        },
+        {
+          "rect": [
+            59,
+            76.5,
+            20,
+            13
+          ],
+          "column": "suit",
+          "style": "pip-{color}",
+          "rotate": 180
+        }
+      ]
+    },
+    "Jack": {
+      "frame": "#fffef9",
+      "regions": [
+        {
+          "rect": [
+            3,
+            2,
+            16,
+            9
+          ],
+          "column": "rank",
+          "style": "rank-{color}"
+        },
+        {
+          "rect": [
+            3,
+            11,
+            16,
+            8
+          ],
+          "column": "suit",
+          "style": "suit-{color}"
+        },
+        {
+          "rect": [
+            81,
+            81,
+            16,
+            8
+          ],
+          "column": "suit",
+          "style": "suit-{color}",
+          "rotate": 180
+        },
+        {
+          "rect": [
+            81,
+            89,
+            16,
+            9
+          ],
+          "column": "rank",
+          "style": "rank-{color}",
+          "rotate": 180
+        },
+        {
+          "rect": [
+            20,
+            9,
+            60,
+            82
+          ],
+          "style": "faceFrame"
+        },
+        {
+          "rect": [
+            22,
+            28,
+            56,
+            44
+          ],
+          "column": "rank",
+          "style": "face-{color}"
+        },
+        {
+          "rect": [
+            22,
+            11,
+            18,
+            11
+          ],
+          "column": "suit",
+          "style": "facepip-{color}"
+        },
+        {
+          "rect": [
+            60,
+            78,
+            18,
+            11
+          ],
+          "column": "suit",
+          "style": "facepip-{color}",
+          "rotate": 180
+        }
+      ]
+    },
+    "Queen": {
+      "frame": "#fffef9",
+      "regions": [
+        {
+          "rect": [
+            3,
+            2,
+            16,
+            9
+          ],
+          "column": "rank",
+          "style": "rank-{color}"
+        },
+        {
+          "rect": [
+            3,
+            11,
+            16,
+            8
+          ],
+          "column": "suit",
+          "style": "suit-{color}"
+        },
+        {
+          "rect": [
+            81,
+            81,
+            16,
+            8
+          ],
+          "column": "suit",
+          "style": "suit-{color}",
+          "rotate": 180
+        },
+        {
+          "rect": [
+            81,
+            89,
+            16,
+            9
+          ],
+          "column": "rank",
+          "style": "rank-{color}",
+          "rotate": 180
+        },
+        {
+          "rect": [
+            20,
+            9,
+            60,
+            82
+          ],
+          "style": "faceFrame"
+        },
+        {
+          "rect": [
+            22,
+            28,
+            56,
+            44
+          ],
+          "column": "rank",
+          "style": "face-{color}"
+        },
+        {
+          "rect": [
+            22,
+            11,
+            18,
+            11
+          ],
+          "column": "suit",
+          "style": "facepip-{color}"
+        },
+        {
+          "rect": [
+            60,
+            78,
+            18,
+            11
+          ],
+          "column": "suit",
+          "style": "facepip-{color}",
+          "rotate": 180
+        }
+      ]
+    },
+    "King": {
+      "frame": "#fffef9",
+      "regions": [
+        {
+          "rect": [
+            3,
+            2,
+            16,
+            9
+          ],
+          "column": "rank",
+          "style": "rank-{color}"
+        },
+        {
+          "rect": [
+            3,
+            11,
+            16,
+            8
+          ],
+          "column": "suit",
+          "style": "suit-{color}"
+        },
+        {
+          "rect": [
+            81,
+            81,
+            16,
+            8
+          ],
+          "column": "suit",
+          "style": "suit-{color}",
+          "rotate": 180
+        },
+        {
+          "rect": [
+            81,
+            89,
+            16,
+            9
+          ],
+          "column": "rank",
+          "style": "rank-{color}",
+          "rotate": 180
+        },
+        {
+          "rect": [
+            20,
+            9,
+            60,
+            82
+          ],
+          "style": "faceFrame"
+        },
+        {
+          "rect": [
+            22,
+            28,
+            56,
+            44
+          ],
+          "column": "rank",
+          "style": "face-{color}"
+        },
+        {
+          "rect": [
+            22,
+            11,
+            18,
+            11
+          ],
+          "column": "suit",
+          "style": "facepip-{color}"
+        },
+        {
+          "rect": [
+            60,
+            78,
+            18,
+            11
+          ],
+          "column": "suit",
+          "style": "facepip-{color}",
+          "rotate": 180
+        }
+      ]
+    },
+    "default": {
+      "frame": "#fffef9",
+      "regions": [
+        {
+          "rect": [
+            10,
+            30,
+            80,
+            40
+          ],
+          "column": "cardName",
+          "style": "rank-black"
+        }
+      ]
+    }
+  }
+}

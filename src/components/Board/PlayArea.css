@@ -123,14 +123,14 @@ body.card-drag-active {
   user-select: none;
 }
 
-/* ---- screen-fixed tray ---- */
+/* ---- screen-fixed floating ---- */
 
-/* The tray is chrome, not table: it sits over the board at a fixed screen size
+/* Floating is chrome, not table: it sits over the board at a fixed screen size
    and should stay out of the way. Cards on the table are life-size, which is far
-   too big here, so the tray redefines the card tokens its contents size off —
-   a real override rather than a transform, so a dragged tray card and its ghost
+   too big here, so floating redefines the card tokens its contents size off —
+   a real override rather than a transform, so a dragged floating card and its ghost
    still agree on how big they are. */
-.tray {
+.floating {
   --ct-card-width: 90px;
   --ct-card-height: 126px;   /* the same 5:7 card, just smaller */
   --ct-card-radius: 5px;
@@ -155,7 +155,7 @@ body.card-drag-active {
   max-height: 70vh;
   overflow: auto;
 }
-.tray .zone-text { font-size: 11px; }
+.floating .zone-text { font-size: 11px; }
 
 /* ---- table controls ---- */
 

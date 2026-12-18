@@ -1,0 +1,55 @@
+{
+  "Players": 6,
+  "TableShape": "round",
+  "SharedZones": [
+    {
+      "RowName": "Shared",
+      "Zones": [
+        {
+          "Name": "Deck",
+          "CardDisplay": "faceDown",
+          "ZoneType": 0,
+          "TextPosition": "top"
+        },
+        {
+          "Name": "Burn",
+          "CardDisplay": "faceDown",
+          "ZoneType": 0,
+          "TextPosition": "top"
+        },
+        {
+          "Name": "Flop",
+          "CardDisplay": "faceUp",
+          "ZoneType": 1,
+          "TextPosition": "top"
+        },
+        {
+          "Name": "Turn",
+          "CardDisplay": "faceUp",
+          "ZoneType": 0,
+          "TextPosition": "top"
+        },
+        {
+          "Name": "River",
+          "CardDisplay": "faceUp",
+          "ZoneType": 0,
+          "TextPosition": "top"
+        }
+      ]
+    }
+  ],
+  "PlayerZones": [
+    {
+      "RowName": "Player",
+      "OnTable": false,
+      "Zones": [
+        {
+          "Name": "Hand",
+          "CardDisplay": "both",
+          "ZoneType": 1,
+          "TextPosition": "left"
+        }
+      ]
+    }
+  ]
+}

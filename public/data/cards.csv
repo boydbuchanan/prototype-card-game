@@ -1,14 +1,53 @@
-id,cardName,cardType,title,left,right,corner,body
-1,Card 1,Action,Action,Left,Right,1,"Sample text for card 1. Replace this with your own cards.csv."
-2,Card 2,Item,Item,Left,Right,2,"Sample text for card 2. Replace this with your own cards.csv."
-3,Card 3,Unit,Unit,Left,Right,3,"Sample text for card 3. Replace this with your own cards.csv."
-4,Card 4,Action,Action,Left,Right,4,"Sample text for card 4. Replace this with your own cards.csv."
-5,Card 5,Item,Item,Left,Right,5,"Sample text for card 5. Replace this with your own cards.csv."
-6,Card 6,Unit,Unit,Left,Right,6,"Sample text for card 6. Replace this with your own cards.csv."
-7,Card 7,Action,Action,Left,Right,7,"Sample text for card 7. Replace this with your own cards.csv."
-8,Card 8,Item,Item,Left,Right,8,"Sample text for card 8. Replace this with your own cards.csv."
-9,Card 9,Unit,Unit,Left,Right,9,"Sample text for card 9. Replace this with your own cards.csv."
-10,Card 10,Action,Action,Left,Right,10,"Sample text for card 10. Replace this with your own cards.csv."
-11,Card 11,Item,Item,Left,Right,11,"Sample text for card 11. Replace this with your own cards.csv."
-12,Card 12,Unit,Unit,Left,Right,12,"Sample text for card 12. Replace this with your own cards.csv."
-13,Plain,Other,Plain,,,,"A card type with no template falls back to the default template."
+id,cardName,cardType,rank,suit,color
+1,Ace of Spades,Ace,A,♠,black
+2,Two of Spades,Two,2,♠,black
+3,Three of Spades,Three,3,♠,black
+4,Four of Spades,Four,4,♠,black
+5,Five of Spades,Five,5,♠,black
+6,Six of Spades,Six,6,♠,black
+7,Seven of Spades,Seven,7,♠,black
+8,Eight of Spades,Eight,8,♠,black
+9,Nine of Spades,Nine,9,♠,black
+10,Ten of Spades,Ten,10,♠,black
+11,Jack of Spades,Jack,J,♠,black
+12,Queen of Spades,Queen,Q,♠,black
+13,King of Spades,King,K,♠,black
+14,Ace of Hearts,Ace,A,♥,red
+15,Two of Hearts,Two,2,♥,red
+16,Three of Hearts,Three,3,♥,red
+17,Four of Hearts,Four,4,♥,red
+18,Five of Hearts,Five,5,♥,red
+19,Six of Hearts,Six,6,♥,red
+20,Seven of Hearts,Seven,7,♥,red
+21,Eight of Hearts,Eight,8,♥,red
+22,Nine of Hearts,Nine,9,♥,red
+23,Ten of Hearts,Ten,10,♥,red
+24,Jack of Hearts,Jack,J,♥,red
+25,Queen of Hearts,Queen,Q,♥,red
+26,King of Hearts,King,K,♥,red
+27,Ace of Diamonds,Ace,A,♦,red
+28,Two of Diamonds,Two,2,♦,red
+29,Three of Diamonds,Three,3,♦,red
+30,Four of Diamonds,Four,4,♦,red
+31,Five of Diamonds,Five,5,♦,red
+32,Six of Diamonds,Six,6,♦,red
+33,Seven of Diamonds,Seven,7,♦,red
+34,Eight of Diamonds,Eight,8,♦,red
+35,Nine of Diamonds,Nine,9,♦,red
+36,Ten of Diamonds,Ten,10,♦,red
+37,Jack of Diamonds,Jack,J,♦,red
+38,Queen of Diamonds,Queen,Q,♦,red
+39,King of Diamonds,King,K,♦,red
+40,Ace of Clubs,Ace,A,♣,black
+41,Two of Clubs,Two,2,♣,black
+42,Three of Clubs,Three,3,♣,black
+43,Four of Clubs,Four,4,♣,black
+44,Five of Clubs,Five,5,♣,black
+45,Six of Clubs,Six,6,♣,black
+46,Seven of Clubs,Seven,7,♣,black
+47,Eight of Clubs,Eight,8,♣,black
+48,Nine of Clubs,Nine,9,♣,black
+49,Ten of Clubs,Ten,10,♣,black
+50,Jack of Clubs,Jack,J,♣,black
+51,Queen of Clubs,Queen,Q,♣,black
+52,King of Clubs,King,K,♣,black

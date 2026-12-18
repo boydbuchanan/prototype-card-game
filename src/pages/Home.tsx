@@ -41,8 +41,8 @@ export const defaultSetup: GameSetup = {
         { Name: "Removed", CardDisplay: CardFace.FaceUp, ZoneType: CardZoneType.Stack, TextPosition: Position.Right },
       ]
     }],
-  TrayZones: [{
-    RowName: "Tray",
+  FloatingZones: [{
+    RowName: "Floating",
     Zones: [
       { Name: "Tokens", CardDisplay: CardFace.FaceUp, ZoneType: CardZoneType.Column, TextPosition: Position.Top },
     ]
@@ -177,7 +177,7 @@ export function Page({ cardData, gameSetup, scenario, onBoardChange }: PageProps
   // Every zone id, label and layout hint comes from here — one source, so the
   // ids the board is keyed by can never drift from the ids that get rendered.
   const sharedRows = useMemo(() => zoneRows(game, "shared"), [game]);
-  const trayRows = useMemo(() => zoneRows(game, "tray"), [game]);
+  const floatingRows = useMemo(() => zoneRows(game, "floating"), [game]);
   /**
    * Each seat's rows, split by whether they occupy table space. On-table rows
    * stack inward from the table edge; off-table rows hang outward in front of
@@ -434,8 +434,8 @@ export function Page({ cardData, gameSetup, scenario, onBoardChange }: PageProps
       </div>
     ));
 
-  const tray = trayRows.length ? (
-    <div className="tray">{renderRows(trayRows, "tray-row")}</div>
+  const floating = floatingRows.length ? (
+    <div className="floating">{renderRows(floatingRows, "floating-row")}</div>
   ) : null;
 
   const isRound = seating.shape === TableShape.Round;
@@ -579,7 +579,7 @@ export function Page({ cardData, gameSetup, scenario, onBoardChange }: PageProps
         rotation={rotation}
         view={view}
         content={tableFootprint}
-        overlay={<>{tray}{tableControls}</>}
+        overlay={<>{floating}{tableControls}</>}
       >
         {/* Table surface, purely visual */}
         <div

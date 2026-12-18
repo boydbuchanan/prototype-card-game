@@ -1,0 +1,4 @@
+- [ ] Right/Left click turns cards by default. Make this a game setting that is off by default.
+- [ ] Create keybindings so they can be customized
+- [ ] Size Zones based on standardized component sizes (Mini, Poker, Tarot)
+- [ ] Cataloge standard card sizes, allow custom sizes, then select what is seen when choosing size.

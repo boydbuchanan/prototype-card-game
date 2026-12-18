@@ -95,7 +95,7 @@ interface GameSetup {
   TableUnit?: RealUnit;      // "cm" (default) or "in"
   SharedZones: RowSetup[];   // Zones shared by all players (e.g., Deck, Discard)
   PlayerZones: RowSetup[];   // Zones each player has (e.g., Hand, In Play)
-  TrayZones?: RowSetup[];    // Screen-fixed zones, off the table entirely
+  FloatingZones?: RowSetup[];    // Screen-fixed zones, off the table entirely
 }
 
 interface RowSetup {
@@ -139,7 +139,7 @@ the rounding to whole units.
 
 `OnTable` says whether a row takes up table space. A hand is held rather than laid down, so
 `"OnTable": false` hangs that row off the table edge in front of the player, where it occupies
-no surface. On-table rows stack inward onto the table from the same edge. `TrayZones` are off
+no surface. On-table rows stack inward onto the table from the same edge. `FloatingZones` are off
 the table *and* fixed to the screen, for things like a token supply.
 
 ---

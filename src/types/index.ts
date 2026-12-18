@@ -25,7 +25,7 @@ export interface GameSetup {
   /** Authored once, stamped at every seat. */
   PlayerZones: RowSetup[],
   /** Fixed to the screen: never pans, zooms or rotates. */
-  TrayZones?: RowSetup[],
+  FloatingZones?: RowSetup[],
 }
 export interface RowSetup {
   RowName: string,

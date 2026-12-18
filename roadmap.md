@@ -1,0 +1,70 @@
+- [ ] Room: Multiplayer session
+- [ ] Table
+  - [x] Seats, Size, Shape, Units
+  - [ ] As a special type of Board
+- [ ] Zones: Collection of Components
+  - [x] Stack: Cards directly on top of each other
+  - [x] Bar: Horizontal/Vertical Bar
+  - [ ] Overlap Stack/Bar: Face up Stack with offset to show portion of each card.
+  - [ ] Single
+  - [ ] Grid
+- [ ] Components: Moveable Items that go into zones. Has shape / template
+  - [ ] Board: Collection of Zones
+  - [ ] Cards: Flipable, Turnable. Can have collection of pieces
+    - [ ] Small: Mini
+    - [x] Regular: Poker
+    - [ ] Large: Tarot
+  - [ ] Pieces: Simple Object
+    - [ ] Meeple
+    - [ ] Cube
+    - [ ] Marker: 2 sided Coin, Square or Custom Shape
+    - [ ] Counter
+  - [ ] Tray: Moveable. Has collection of pieces
+- [ ] Game
+  - [ ] Scenario: Rules Text, Zone Setup
+    - [ ] Setup: Shuffle, Deal
+
+- [ ] Extras
+  - [ ] Rollers
+    - [ ] Dice (d4- d20)
+    - [ ] Coin (d2)
+    - [ ] Bones: Cylinder Dice for odd numbers (d3, d5, etc)
+    - [ ] Digital: Chooses any number
+  - [ ] Counters: Increment or Decrement
+    - [ ] Digital
+    - [ ] Spindown Dice
+    - [ ] Time Clock
+    - [ ] Digit Clock
+
+ToDo
+- [ ] Make pieces with drag and drop
+  - [ ] Place pieces on card, move card moves piece
+- [ ] Make other pieces / Dice
+  - [ ] Keybind flip, increment, decrement, roll, start/stop
+- [ ] Make Boards - Moveable collection of zones
+  - [ ] All things move with it
+- [ ] Data Editor
+  - [ ] Dynamically update deck data
+- [ ] Layout Editor
+  - [ ] Edit the table layout
+  - [ ] Create & edit board layouts (Add zone, place on layout)
+  - [ ] Zone Size (Component Size + Padding)
+  - [ ] Placement absolute or relative to corners / middle
+    - [ ] Changing size of keep position relative to placement (top left, bottom right, center middle etc)
+    - [ ] Size in physical units (metric)
+  - [ ] wysiwyg editor
+- [ ] Template Editor
+  - [ ] Simple and similar to layout editor, define 'zones' to render on card based on relative placement pins
+  - [ ] wysiwyg editor
+  - [ ] Conditional rendering of zones based on card data
+- [ ] Event /Script System
+  - [ ] Each action has an event
+  - [ ] Engine reads and reacts to events
+
+Templates: Shows these features
+- [ ] Poker Cards: Drag Drop & Flip
+- [ ] Joker Poker: Multiple Decks (2 Regular Poker Decks + Separated Jokers)
+- [ ] Texas Hold Em: Simple Zones
+- [ ] Big Spendor: (3 shared bar zones / decks) Adds Coin Pieces
+- [ ] Checkers: Adds Board with Grid Zone
+- [ ] Solitaire: Draw 3, Overlap Zone, Drag Multiple

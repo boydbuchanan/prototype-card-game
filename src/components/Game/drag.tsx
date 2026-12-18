@@ -44,7 +44,7 @@ const DRAG_THRESHOLD = 4;
  * string instead would break the moment its format changed.
  */
 function ancestorRotation(el: HTMLElement, view: ViewState): { rot: number; scale: number } {
-  if (!el.closest(".play-canvas")) return { rot: 0, scale: 1 }; // tray is screen-fixed
+  if (!el.closest(".play-canvas")) return { rot: 0, scale: 1 }; // floating is screen-fixed
   const seat = el.closest<HTMLElement>(".seat");
   return { rot: view.rotation + (Number(seat?.dataset.angle) || 0), scale: view.zoom };
 }
