@@ -3,7 +3,6 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "homepage": "https://boydbuchanan.github.io/prototype-card-game",
   "dependencies": {
     "papaparse": "^5.5.2",
     "react": "^19.1.0",
@@ -34,7 +33,8 @@
     "test": "vitest",
     "predeploy": "npm run build:pages",
     "deploy": "gh-pages -d build",
-    "build:pages": "tsc --noEmit && vite build --base=/prototype-card-game/"
+    "build:pages": "tsc --noEmit && vite build --base=/prototype-card-game/",
+    "package": "node scripts/package.mjs"
   },
   "engines": {
     "node": ">=22"

@@ -32,8 +32,6 @@ Data sets
 - The app starts with the sandbox: two players, each with a shuffled deck, three cards in hand and
   a discard. Pick another set from **Load**, or link to one with `?data=<name>`, which loads
   `public/data/<name>/`.
-
-View @ [boydbuchanan.github.io/prototype-card-game](https://boydbuchanan.github.io/prototype-card-game/)
 ---
 
 ## Table of Contents

@@ -24,3 +24,6 @@ yarn-error.log*
 
 # rooms
 .env
+
+# package output
+/*.zip
