@@ -1,7 +1,16 @@
 {
-  "schema": "cardgame.scenario/v1",
+  "schema": "cardgame.scenario/v2",
   "name": "Sandbox",
-  "defaults": {
-    "zone": "Shared-Deck"
+  "players": 2,
+  "setup": {
+    "player": [
+      { "instance": "standard", "into": "Deck" }
+    ]
+  },
+  "start": {
+    "player": [
+      { "shuffle": "Deck" },
+      { "move": 3, "from": "Deck", "to": "Hand" }
+    ]
   }
 }

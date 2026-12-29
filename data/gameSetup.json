@@ -1,66 +1,15 @@
 {
-  "Players": 4,
-  "TableShape": "square",
-  "SharedZones": [
-    {
-      "RowName": "Shared",
-      "Zones": [
-        {
-          "Name": "Deck",
-          "CardDisplay": "faceDown",
-          "ZoneType": 0,
-          "TextPosition": "top"
-        },
-        {
-          "Name": "Discard",
-          "CardDisplay": "faceUp",
-          "ZoneType": 0,
-          "TextPosition": "top"
-        }
-      ]
-    }
-  ],
+  "MinPlayers": 1,
+  "MaxPlayers": 4,
+  "Decks": ["standard"],
+  "SharedZones": [],
   "PlayerZones": [
-    {
-      "RowName": "In Play",
-      "Zones": [
-        {
-          "Name": "In Play",
-          "CardDisplay": "both",
-          "ZoneType": 1,
-          "TextPosition": "left"
-        }
-      ]
-    },
     {
       "RowName": "Player",
       "Zones": [
-        {
-          "Name": "Hand",
-          "CardDisplay": "both",
-          "ZoneType": 1,
-          "TextPosition": "left"
-        },
-        {
-          "Name": "Removed",
-          "CardDisplay": "faceUp",
-          "ZoneType": 0,
-          "TextPosition": "right"
-        }
-      ],
-      "OnTable": false
-    }
-  ],
-  "FloatingZones": [
-    {
-      "RowName": "Floating",
-      "Zones": [
-        {
-          "Name": "Tokens",
-          "CardDisplay": "faceUp",
-          "ZoneType": 2,
-          "TextPosition": "top"
-        }
+        { "Name": "Deck", "CardDisplay": "faceDown", "ZoneType": 0, "TextPosition": "top" },
+        { "Name": "Hand", "CardDisplay": "both", "ZoneType": 1, "TextPosition": "top" },
+        { "Name": "Discard", "CardDisplay": "faceUp", "ZoneType": 0, "TextPosition": "top" }
       ]
     }
   ]
