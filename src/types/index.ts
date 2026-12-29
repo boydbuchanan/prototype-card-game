@@ -1,11 +1,15 @@
 
 import { CardFace, CardZoneType, Position, TableShape } from "enums";
-import { RealUnit, TableSize } from "components/Game/units";
 
-// Define the CardData type.
-// A card is identity plus arbitrary columns from cards.csv; card templates read
-// those by name via a region's `column`. Presentation lives in the template, not here.
+// A card definition: identity plus arbitrary columns from a deck's CSV; card templates
+// read those by name via a region's `column`. Presentation lives in the template, not here.
+// Nothing is on the table until a scenario makes an instance of one (a BoardCard).
 export interface CardData {
+  /** "<deck>/<id>#<n>": the row of a deck, n telling apart rows that share an id. */
+  key: string;
+  /** The deck it belongs to: its CSV's name. */
+  deck: string;
+  /** The creator's id. */
   id: string;
   cardName: string;
   cardType: string;
@@ -13,16 +17,14 @@ export interface CardData {
 }
 
 export interface GameSetup {
-  Players: number;
-  /** Table outline, and with it how seats distribute around the edges. */
-  TableShape?: TableShape,
-  /** Table footprint in TableUnit. `width` is the diameter when Round. */
-  TableSize?: TableSize,
-  /** Unit the table is authored in. Inches on CM */
-  TableUnit?: RealUnit,
+  /** Fewest and most who can play. How many are playing belongs to the room. */
+  MinPlayers?: number;
+  MaxPlayers?: number;
+  /** The decks this game uses, each read from `<name>.csv`. */
+  Decks?: string[];
   /** Centre of the table. */
   SharedZones: RowSetup[],
-  /** Authored once, stamped at every seat. */
+  /** Authored once, given to every player. */
   PlayerZones: RowSetup[],
   /** Fixed to the screen: never pans, zooms or rotates. */
   FloatingZones?: RowSetup[],
@@ -39,62 +41,59 @@ export interface ZoneSetup {
   TextPosition?: Position;
 }
 
-/* ---------- Board state (cardgame.scenario/v1) ---------- */
+/* ---------- Board state ---------- */
 
 /**
- * The playable state of one card, kept separately from its definition.
- * Rotation lives here rather than inside the Card component, so it survives a
- * card moving between zones and can be saved.
+ * One card on the table: an instance of a definition. Which zone it is in, and where it
+ * sorts, are not recorded here: both come from the array that holds it.
  */
-export interface CardState {
-  /**
-   * Rendered zone id, e.g. "Shared-Deck" or "Hand-1".
-   * `null` means the card sits free on the canvas at `x`/`y`.
-   */
-  zone: string | null;
+export interface BoardCard {
+  instanceId: string;
+  /** The `key` of the definition it was made from. */
+  card: string;
   /** Degrees. Any multiple of 90. */
   rotation: number;
   faceUp: boolean;
-  /** Canvas coordinates. Authoritative only when `zone` is null. */
+  /** Position within the shared area, from the table centre. Other zones ignore it. */
   x?: number;
   y?: number;
 }
 
-/** Keyed by card id. */
-export type BoardState = Record<string, CardState>;
+/** Zone id to its cards, in order. Every card is in exactly one of these arrays. */
+export type Zones = Record<string, BoardCard[]>;
 
-/** Where a card starts, and how. Overrides any `byType` default. */
-export interface Placement {
-  id: string;
-  /** Shared zone id, or a player zone's bare Name when `player` is set. */
-  zone: string;
-  player?: number;
-  rotation?: number;
-  faceUp?: boolean;
-  x?: number;
-  y?: number;
+/** A saved board (cardgame.board/v1): what was on the table, and where. */
+export interface Board {
+  schema?: string;
+  players: number;
+  zones: Record<string, Omit<BoardCard, "instanceId">[]>;
 }
 
-export interface ScenarioDefaults {
-  /** Catch-all for cards no rule places. */
-  zone?: string;
-  player?: number;
-  faceUp?: boolean;
-  rotation?: number;
-  /** Keyed by cardType. */
-  byType?: Record<string, Omit<Placement, "id">>;
+/* ---------- Scenario (cardgame.scenario/v2) ---------- */
+
+/** One thing done while setting up. Zones are named as in `findZone`. */
+export type Step =
+  /** Makes a card of everything in a deck, into a zone. */
+  | { instance: string; into: string }
+  | { shuffle: string }
+  /** Takes cards from the top of one zone to another. */
+  | { move: number; from: string; to: string };
+
+export interface Phase {
+  /** Done once. */
+  shared?: Step[];
+  /** Done for each player, with that player's zones. */
+  player?: Step[];
 }
 
-/**
- * Initial setup, save file, and scenario definition — one shape.
- * Resolution order: placements → defaults.byType → defaults → first shared zone.
- */
+/** How to get from definitions to a table ready to play: `setup`, then `start`. */
 export interface Scenario {
   schema?: string;
   name?: string;
+  /** How many play unless the room says otherwise. */
   players?: number;
-  defaults?: ScenarioDefaults;
-  placements?: Placement[];
+  setup?: Phase;
+  start?: Phase;
 }
 
 /* ---------- Card templates (cardgame.templates/v1) ---------- */
@@ -130,7 +129,7 @@ export interface Region extends RegionStyle {
   /** [x, y, w, h] as a percentage of the card. */
   rect: [number, number, number, number];
   rotate?: RegionRotation;
-  /** Column of cards.csv to draw as text. Omit for a background-only region. */
+  /** Column of the deck's CSV to draw as text. Omit for a background-only region. */
   column?: string;
   /** A name from `styles`, or an object defining one inline. */
   style?: string | RegionStyle;
@@ -144,7 +143,15 @@ export interface CardTemplate {
 
 export interface CardTemplates {
   schema?: string;
-  card: { width: number; height: number; radius?: number };
+  card: {
+    width: number;
+    height: number;
+    radius?: number;
+    /** The colour of a border round the outside of every card, face or back. None if unset. */
+    stroke?: string;
+    /** Its width in px. Default 1. */
+    strokeWidth?: number;
+  };
   styles?: Record<string, RegionStyle>;
   /** Keyed by cardType. */
   templates: Record<string, CardTemplate>;

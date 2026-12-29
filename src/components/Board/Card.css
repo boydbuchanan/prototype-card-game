@@ -21,9 +21,11 @@
 .card {
   position: relative; /* template regions position against the card */
   /* A card is a bare box at exactly the template's size. No border, radius or
-     background here: the template paints the whole face, so anything drawn from
-     CSS would be chrome the template cannot control or remove. */
+     background of the app's own: the template paints the whole face, so anything
+     it did not ask for would be chrome it cannot control or remove. */
   box-sizing: border-box;
+  /* The template's `card.stroke`, outside the card so it takes none of the face. */
+  outline: var(--ct-card-stroke-width, 0px) solid var(--ct-card-stroke, transparent);
   flex: none;
   width: var(--ct-card-width);
   height: var(--ct-card-height);

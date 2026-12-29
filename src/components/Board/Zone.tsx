@@ -4,7 +4,7 @@ import "./Zone.css";
 import { useZoneTarget } from "components/Game/drag";
 import { ZoneInfo } from "components/Game/scenario";
 import { CardZoneType } from "enums";
-import { BoardState, CardData } from "types";
+import { BoardCard, CardData } from "types";
 
 /** One entry in the zone's title menu. */
 export interface ZoneAction {
@@ -15,9 +15,11 @@ export interface ZoneAction {
 
 interface ZoneProps {
   zone: ZoneInfo;
-  cards: CardData[];
-  board: BoardState;
-  onRotateBy: (cardId: string, delta: number) => void;
+  /** The zone's cards, in order. */
+  cards: BoardCard[];
+  catalogue: Map<string, CardData>;
+  /** What a right click on a card does. Absent, it does nothing. */
+  onRotateBy?: (cardId: string, delta: number) => void;
   activeCardId: string | null;
   onHoverCard?: (cardId: string) => void;
   onUnhoverCard?: (cardId: string) => void;
@@ -37,7 +39,7 @@ const CLASS_FOR: Record<CardZoneType, string> = {
  * layer, in screen space.
  */
 const Zone: React.FC<ZoneProps> = ({
-  zone, cards, board, onRotateBy, activeCardId, onHoverCard, onUnhoverCard, actions,
+  zone, cards, catalogue, onRotateBy, activeCardId, onHoverCard, onUnhoverCard, actions,
 }) => {
   const dropRef = useZoneTarget(zone.id);
   const zoneType = zone.type ?? CardZoneType.Row;
@@ -74,6 +76,7 @@ const Zone: React.FC<ZoneProps> = ({
               onClick={() => setMenuOpen((open) => !open)}
             >
               {zone.name || zone.id}
+              <span className="zone-menu-caret" aria-hidden="true">▾</span>
             </button>
             {menuOpen && (
               <div className="zone-menu" role="menu">
@@ -101,17 +104,20 @@ const Zone: React.FC<ZoneProps> = ({
         data-axis={zoneType === CardZoneType.Column ? "column" : "row"}
         data-stack={zoneType === CardZoneType.Stack ? "true" : undefined}
       >
-        {shown.map((card) => (
-          <Card
-            key={card.id}
-            card={card}
-            state={board[String(card.id)]}
-            onRotateBy={onRotateBy}
-            active={String(card.id) === activeCardId}
-            onHover={onHoverCard}
-            onUnhover={onUnhoverCard}
-          />
-        ))}
+        {shown.map((entry) => {
+          const card = catalogue.get(entry.card);
+          return card && (
+            <Card
+              key={entry.instanceId}
+              card={card}
+              state={entry}
+              onRotateBy={onRotateBy}
+              active={entry.instanceId === activeCardId}
+              onHover={onHoverCard}
+              onUnhover={onUnhoverCard}
+            />
+          );
+        })}
       </div>
     </div>
   );

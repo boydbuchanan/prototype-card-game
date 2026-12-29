@@ -113,3 +113,18 @@ export function defaultTableSize(
   }
   return convertSize(grown, "cm", unit);
 }
+
+/**
+ * For stepping through the sizes above: the seat count whose table is the next one
+ * up (`by` 1) or down (-1) from the table for `seats`. Null below the smallest.
+ */
+export function stepTableSize(shape: TableShape, seats: number, by: 1 | -1): number | null {
+  // Every step up in every shape is wider, so the width tells the sizes apart.
+  const width = (n: number) => defaultTableSize(shape, n, "cm").width;
+  const from = Math.max(1, seats);
+  const now = width(from);
+  for (let n = from + by; n >= 1; n += by) {
+    if (width(n) !== now) return n;
+  }
+  return null;
+}

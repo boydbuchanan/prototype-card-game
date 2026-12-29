@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { TableShape } from "enums";
 import { buildTable, distribute, spread, SeatSide } from "./seats";
-import { convertSize, defaultTableSize, PX_PER_UNIT, TABLE_CHART, toPx } from "./units";
+import { convertSize, defaultTableSize, PX_PER_UNIT, stepTableSize, TABLE_CHART, toPx } from "./units";
 
 /** Seat counts per edge, read back off a built table. */
 function bySide(shape: TableShape, players: number, size = { width: 200, height: 90 }) {
@@ -225,6 +225,18 @@ describe("defaultTableSize", () => {
     const bigger = defaultTableSize(TableShape.Rectangle, largest.seats + 4);
     expect(bigger.height).toBe(largest.size.height);        // depth is unchanged
     expect(bigger.width).toBeGreaterThan(largest.size.width); // it just gets longer
+  });
+
+  test("steps one size at a time, down to the smallest and on past the chart", () => {
+    const widths = (from: number, by: 1 | -1, steps: number) => {
+      const seen: number[] = [];
+      for (let n: number | null = from; n !== null && seen.length < steps; n = stepTableSize(TableShape.Rectangle, n, by)) {
+        seen.push(defaultTableSize(TableShape.Rectangle, n).width);
+      }
+      return seen;
+    };
+    expect(widths(1, 1, 5)).toEqual([100, 150, 200, 270, 340]);
+    expect(widths(7, -1, 9)).toEqual([200, 150, 100]);
   });
 
   test("returns whole units, and honours the unit asked for", () => {

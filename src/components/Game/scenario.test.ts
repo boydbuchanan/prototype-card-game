@@ -1,152 +1,180 @@
-import { describe, expect, test } from "vitest";
-import { buildBoard, listZones, playerCount, reconcileZones, toScenario, zoneRows } from "./scenario";
-import { CardFace, CardZoneType, Position, TableShape } from "enums";
-import { CardData, GameSetup } from "types";
+import { describe, expect, test, vi } from "vitest";
+import {
+  clampPlayers, deal, emptyZones, findZone, fromBoard, listZones, reconcileZones, seeded,
+  SHARED_AREA, Source, toBoard, zoneRows,
+} from "./scenario";
+import { CardFace, CardZoneType } from "enums";
+import { CardData, GameSetup, Scenario, Zones } from "types";
 
-const game: GameSetup = {
-  Players: 2,
-  TableShape: TableShape.Square,
-  SharedZones: [{
-    RowName: "Shared",
-    Zones: [
-      { Name: "Deck", CardDisplay: CardFace.FaceDown, ZoneType: CardZoneType.Stack, TextPosition: Position.Top },
-    ],
-  }],
-  PlayerZones: [{
-    RowName: "Player",
-    Zones: [
-      { Name: "Hand", CardDisplay: CardFace.Both, ZoneType: CardZoneType.Row, TextPosition: Position.Left },
-    ],
-  }],
-  FloatingZones: [],
+const zone = (Name: string, ZoneType = CardZoneType.Stack, CardDisplay = CardFace.FaceDown) =>
+  ({ Name, ZoneType, CardDisplay });
+
+const setup: GameSetup = {
+  MinPlayers: 1,
+  MaxPlayers: 4,
+  SharedZones: [
+    { RowName: "Market1", Zones: [zone("Deck"), zone("Row", CardZoneType.Row, CardFace.FaceUp)] },
+    { RowName: "Common", Zones: [zone("Actions")] },
+  ],
+  PlayerZones: [{ RowName: "Player", Zones: [zone("Deck"), zone("Hand", CardZoneType.Row, CardFace.Both)] }],
 };
 
-const cards: CardData[] = [1, 2, 3, 4].map((n) => ({
-  id: String(n),
-  cardName: `Card ${n}`,
-  cardType: "Action",
-}));
+const deckOf = (deck: string, size: number): CardData[] => Array.from({ length: size }, (_, i) => (
+  { key: `${deck}/${i + 1}#1`, deck, id: String(i + 1), cardName: `${deck} ${i + 1}`, cardType: "x" }
+));
+const cards = [...deckOf("market", 8), ...deckOf("starter", 10), ...deckOf("actions", 12)];
 
-describe("zone ids", () => {
+const scenario: Scenario = {
+  setup: {
+    shared: [{ instance: "market", into: "Market1.Deck" }, { instance: "actions", into: "Shared.Actions" }],
+    player: [{ instance: "starter", into: "Deck" }],
+  },
+  start: {
+    shared: [
+      { shuffle: "Market1.Deck" },
+      { move: 3, from: "Market1.Deck", to: "Market1.Row" },
+      { shuffle: "Common.Actions" },
+    ],
+    player: [
+      { shuffle: "Deck" },
+      { move: 3, from: "Deck", to: "Player.Hand" },
+      { move: 2, from: "Shared.Actions", to: "Hand" },
+    ],
+  },
+};
+const source: Source = { setup, scenario, cards };
+
+const dealFor = (players: number, seed = 1) => deal(
+  source, { zones: emptyZones(setup, players), serial: 0 },
+  Array.from({ length: players }, (_, i) => i + 1), true, seeded(seed)
+);
+const decksIn = (zones: Zones, id: string) => zones[id].map((c) => c.card.split("/")[0]);
+const everyCard = (zones: Zones) => Object.values(zones).flat();
+
+describe("zone names", () => {
+  test("a player's steps find their own zones first, the shared ones by any of their names", () => {
+    expect(findZone(setup, "Deck", 2)?.id).toBe("Deck-2");
+    expect(findZone(setup, "Player.Hand", 2)?.id).toBe("Hand-2");
+    expect(findZone(setup, "Shared.Deck", 2)?.id).toBe("Market1-Deck");
+    expect(findZone(setup, "Market1.Deck", 2)?.id).toBe("Market1-Deck");
+    expect(findZone(setup, "Deck")?.id).toBe("Market1-Deck");
+    expect(findZone(setup, "Actions", 1)?.id).toBe("Common-Actions");
+    expect(findZone(setup, SHARED_AREA)?.id).toBe(SHARED_AREA);
+    expect(findZone(setup, "Hand")).toBeNull();
+    expect(findZone(setup, "Nowhere", 1)).toBeNull();
+  });
+
   test("listZones and zoneRows mint the same ids", () => {
     const fromRows = [
-      ...zoneRows(game, "shared").flatMap((r) => r.zones),
-      ...zoneRows(game, "floating").flatMap((r) => r.zones),
-      ...zoneRows(game, "player", 1).flatMap((r) => r.zones),
-      ...zoneRows(game, "player", 2).flatMap((r) => r.zones),
-    ].map((z) => z.id);
-    expect(listZones(game).map((z) => z.id)).toEqual(fromRows);
-    expect(fromRows).toEqual(["Shared-Deck", "Hand-1", "Hand-2"]);
+      ...zoneRows(setup, "shared"), ...zoneRows(setup, "player", 1), ...zoneRows(setup, "player", 2),
+    ].flatMap((r) => r.zones).map((z) => z.id);
+    expect(listZones(setup, 2).map((z) => z.id)).toEqual(fromRows);
   });
 });
 
-describe("buildBoard", () => {
-  test("with no scenario, every card lands in the first zone in catalogue order", () => {
-    const { state, order } = buildBoard(cards, game, null);
-    expect(order["Shared-Deck"]).toEqual(["1", "2", "3", "4"]);
-    expect(state["1"].zone).toBe("Shared-Deck");
-    // The Deck zone is face down, so cards inherit that.
-    expect(state["1"].faceUp).toBe(false);
+describe("dealing a scenario", () => {
+  const { zones } = dealFor(2);
+
+  test("each player gets their own instance of the deck", () => {
+    expect(zones["Deck-1"]).toHaveLength(7);
+    expect(zones["Deck-2"]).toHaveLength(7);
+    const dealt = (p: number) => [...zones[`Deck-${p}`], ...zones[`Hand-${p}`]]
+      .filter((c) => c.card.startsWith("starter/")).map((c) => c.card).sort();
+    expect(dealt(1)).toEqual(deckOf("starter", 10).map((c) => c.key).sort());
+    expect(dealt(2)).toEqual(dealt(1));
+  });
+
+  test("moves fill the market and hands, and cards take the face of where they land", () => {
+    expect(zones["Market1-Deck"]).toHaveLength(5);
+    expect(zones["Market1-Row"]).toHaveLength(3);
+    expect(zones["Market1-Row"].every((c) => c.faceUp)).toBe(true);
+    expect(zones["Market1-Deck"].some((c) => c.faceUp)).toBe(false);
+    expect(decksIn(zones, "Hand-1")).toEqual(["starter", "starter", "starter", "actions", "actions"]);
+    expect(zones["Common-Actions"]).toHaveLength(8);
+  });
+
+  test("every instance has its own id, and a seed always deals the same", () => {
+    const all = everyCard(zones);
+    expect(new Set(all.map((c) => c.instanceId)).size).toBe(all.length);
+    expect(dealFor(2).zones).toEqual(zones);
+    expect(dealFor(2, 2).zones).not.toEqual(zones);
+  });
+
+  test("a player who joins later is set up the same, leaving the rest alone", () => {
+    const table = dealFor(1);
+    const fitted = { zones: { ...table.zones, "Deck-2": [], "Hand-2": [] }, serial: table.serial };
+    const after = deal(source, fitted, [2], false, seeded(9));
+    expect(after.zones["Deck-2"]).toHaveLength(7);
+    expect(after.zones["Hand-2"]).toHaveLength(5);
+    expect(after.zones["Deck-1"]).toBe(table.zones["Deck-1"]);
+    expect(after.zones["Market1-Row"]).toBe(table.zones["Market1-Row"]);
+    const all = everyCard(after.zones);
+    expect(new Set(all.map((c) => c.instanceId)).size).toBe(all.length);
+  });
+
+  test("cards can go to the middle of the table and be dealt from there", () => {
+    const middle: Source = { setup, cards, scenario: {
+      setup: { shared: [{ instance: "market", into: SHARED_AREA }] },
+      start: { player: [{ move: 2, from: SHARED_AREA, to: "Hand" }] },
+    } };
+    const { zones: z } = deal(middle, { zones: emptyZones(setup, 2), serial: 0 }, [1, 2], true, seeded(1));
+    expect(z[SHARED_AREA]).toHaveLength(4);
+    expect(z[SHARED_AREA][0]).toMatchObject({ x: 0, y: 0 });
+    expect(z["Hand-2"]).toHaveLength(2);
+    expect(z["Hand-2"][0].x).toBeUndefined();
+  });
+
+  test("a step naming something missing is reported and skipped", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const broken: Source = { setup, cards, scenario: {
+      setup: { shared: [{ instance: "nope", into: "Market1.Deck" }, { instance: "market", into: "Nowhere" }] },
+    } };
+    const { zones: z } = deal(broken, { zones: emptyZones(setup, 1), serial: 0 }, [1], true, seeded(1));
+    expect(everyCard(z)).toEqual([]);
+    expect(warn).toHaveBeenCalledTimes(2);
+    warn.mockRestore();
   });
 });
 
-describe("save / reload round trip", () => {
-  test("within-zone order survives toScenario -> buildBoard", () => {
-    const built = buildBoard(cards, game, null);
-
-    // Shuffle a zone the way a drag would, and move one card to another zone.
-    const order = { ...built.order, "Shared-Deck": ["3", "1", "4"], "Hand-1": ["2"] };
-    const state = { ...built.state, "2": { ...built.state["2"], zone: "Hand-1" } };
-
-    const saved = toScenario(state, order, 2, "test");
-    const reloaded = buildBoard(cards, game, saved);
-
-    expect(reloaded.order["Shared-Deck"]).toEqual(["3", "1", "4"]);
-    expect(reloaded.order["Hand-1"]).toEqual(["2"]);
+describe("players", () => {
+  test("stay within what the game allows, the fewest if unsaid", () => {
+    expect(clampPlayers(setup)).toBe(1);
+    expect(clampPlayers(setup, 9)).toBe(4);
+    expect(clampPlayers(setup, 0)).toBe(1);
+    expect(clampPlayers({ MinPlayers: 2, SharedZones: [], PlayerZones: [] })).toBe(2);
   });
 
-  test("rotation, face and free coordinates survive the round trip", () => {
-    const built = buildBoard(cards, game, null);
-    const state = {
-      ...built.state,
-      "1": { zone: null, rotation: -270, faceUp: true, x: 12.5, y: -40 },
-      "2": { ...built.state["2"], rotation: 90, faceUp: true },
-    };
-    const order = { ...built.order, "Shared-Deck": ["2", "3", "4"] };
-
-    const reloaded = buildBoard(cards, game, toScenario(state, order, 2));
-
-    expect(reloaded.state["1"]).toEqual({ zone: null, rotation: -270, faceUp: true, x: 12.5, y: -40 });
-    expect(reloaded.state["2"].rotation).toBe(90);
-    expect(reloaded.state["2"].faceUp).toBe(true);
-    // A free card belongs to no zone list.
-    expect(reloaded.order["Shared-Deck"]).toEqual(["2", "3", "4"]);
-  });
-
-  test("cards the scenario never mentions fall in behind, in catalogue order", () => {
-    const built = buildBoard(cards, game, null);
-    const saved = toScenario(built.state, { "Shared-Deck": ["4", "3"] }, 2);
-
-    const withNewCards = [...cards, { id: "5", cardName: "Card 5", cardType: "Action" }];
-    const reloaded = buildBoard(withNewCards, game, saved);
-
-    expect(reloaded.order["Shared-Deck"]).toEqual(["4", "3", "1", "2", "5"]);
+  test("one who leaves has their cards moved to the shared area where they sat", () => {
+    const { zones } = dealFor(2);
+    const first = zones["Hand-2"][0].instanceId;
+    const next = reconcileZones(zones, listZones(setup, 1).map((z) => z.id).concat(SHARED_AREA), {
+      [first]: { x: 10, y: 20 },
+    });
+    expect(next["Hand-2"]).toBeUndefined();
+    expect(next[SHARED_AREA]).toHaveLength(12);
+    expect(next[SHARED_AREA].find((c) => c.instanceId === first)).toMatchObject({ x: 10, y: 20 });
+    expect(next["Deck-1"]).toBe(zones["Deck-1"]);
   });
 });
 
-describe("reseating the table", () => {
-  test("listZones follows the live player count, not the setup", () => {
-    expect(listZones(game, 1).map((z) => z.id)).toEqual(["Shared-Deck", "Hand-1"]);
-    expect(listZones(game, 3).map((z) => z.id))
-      .toEqual(["Shared-Deck", "Hand-1", "Hand-2", "Hand-3"]);
-    // Default still comes from the setup.
-    expect(listZones(game).map((z) => z.id)).toEqual(["Shared-Deck", "Hand-1", "Hand-2"]);
+describe("a saved board", () => {
+  test("comes back as it was, order, turns and places included", () => {
+    const { zones } = dealFor(2);
+    zones["Hand-1"] = [{ ...zones["Hand-1"][1], rotation: 90, faceUp: false }, zones["Hand-1"][0]];
+    zones[SHARED_AREA] = [{ instanceId: "c99", card: "market/1#1", rotation: -270, faceUp: true, x: 3, y: -4 }];
+    const saved = JSON.parse(JSON.stringify(toBoard(zones, 2)));
+    const loaded = fromBoard(source, saved, 2, 100);
+    const bare = (z: Zones) => toBoard(z, 2).zones;
+    expect(bare(loaded.zones)).toEqual(bare(zones));
+    expect(loaded.zones[SHARED_AREA][0].instanceId).not.toBe("c99");
   });
 
-  test("a scenario overrides the setup player count", () => {
-    expect(playerCount(game, null)).toBe(2);
-    expect(playerCount(game, { schema: "s", name: "n", players: 5, placements: [] })).toBe(5);
-  });
-
-  test("removing a seat frees its cards where they sat", () => {
-    const built = buildBoard(cards, game, null, 2);
-    const order = { ...built.order, "Shared-Deck": ["1"], "Hand-1": ["2"], "Hand-2": ["3", "4"] };
-    const state = {
-      ...built.state,
-      "2": { ...built.state["2"], zone: "Hand-1" },
-      "3": { ...built.state["3"], zone: "Hand-2" },
-      "4": { ...built.state["4"], zone: "Hand-2" },
-    };
-
-    const at: Record<string, { x: number; y: number }> = { "3": { x: 10, y: 20 }, "4": { x: 30, y: 40 } };
-    const next = reconcileZones(state, order, listZones(game, 1), (id) => at[id]);
-
-    // Hand-2 is gone; its cards are free at the spots they occupied.
-    expect(next.order["Hand-2"]).toBeUndefined();
-    expect(next.state["3"]).toMatchObject({ zone: null, x: 10, y: 20 });
-    expect(next.state["4"]).toMatchObject({ zone: null, x: 30, y: 40 });
-    // Surviving zones are untouched.
-    expect(next.order["Shared-Deck"]).toEqual(["1"]);
-    expect(next.order["Hand-1"]).toEqual(["2"]);
-    expect(next.state["2"].zone).toBe("Hand-1");
-  });
-
-  test("a card with no measurable position keeps whatever it had", () => {
-    const built = buildBoard(cards, game, null, 2);
-    const order = { ...built.order, "Hand-2": ["3"] };
-    const state = { ...built.state, "3": { ...built.state["3"], zone: "Hand-2", x: 7, y: 8 } };
-
-    const next = reconcileZones(state, order, listZones(game, 1), () => undefined);
-    expect(next.state["3"]).toMatchObject({ zone: null, x: 7, y: 8 });
-  });
-
-  test("adding a seat just opens empty zones", () => {
-    const built = buildBoard(cards, game, null, 2);
-    const next = reconcileZones(built.state, built.order, listZones(game, 4), () => undefined);
-
-    expect(next.order["Hand-3"]).toEqual([]);
-    expect(next.order["Hand-4"]).toEqual([]);
-    expect(next.order["Shared-Deck"]).toEqual(built.order["Shared-Deck"]);
-    expect(next.state).toEqual(built.state);
+  test("keeps cards from a zone that has gone, and drops ones with no definition", () => {
+    const loaded = fromBoard(source, { players: 1, zones: {
+      "Gone-Zone": [{ card: "market/1#1", rotation: 0, faceUp: true }],
+      "Deck-1": [{ card: "lost/1#1", rotation: 0, faceUp: true }],
+    } }, 1, 0);
+    expect(loaded.zones[SHARED_AREA]).toMatchObject([{ card: "market/1#1", x: 0, y: 0 }]);
+    expect(loaded.zones["Deck-1"]).toEqual([]);
   });
 });

@@ -1,8 +1,18 @@
 {
-  "schema": "cardgame.scenario/v1",
+  "schema": "cardgame.scenario/v2",
   "name": "Texas Hold'em",
   "players": 6,
-  "defaults": {
-    "zone": "Shared-Deck"
+  "setup": {
+    "shared": [
+      { "instance": "standard", "into": "Deck" }
+    ]
+  },
+  "start": {
+    "shared": [
+      { "shuffle": "Deck" }
+    ],
+    "player": [
+      { "move": 2, "from": "Shared.Deck", "to": "Hand" }
+    ]
   }
 }

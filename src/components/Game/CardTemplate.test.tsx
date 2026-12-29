@@ -19,7 +19,7 @@ const templates: CardTemplates = {
 const draw = (card: Record<string, string>, template = "default") => {
   const { container } = render(
     <CardTemplateContent
-      card={{ id: "1", cardName: "c", cardType: "t", ...card }}
+      card={{ key: "d/1#1", deck: "d", id: "1", cardName: "c", cardType: "t", ...card }}
       template={templates.templates[template]}
       templates={templates}
     />

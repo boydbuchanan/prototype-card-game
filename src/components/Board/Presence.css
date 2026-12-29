@@ -1,0 +1,47 @@
+/* Drawn over the whole page, but never in the way of the pointer. */
+.presence {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 50;
+}
+
+.presence-cursor,
+.presence-card {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+/* The arrow's tip, at (2, 2) in its drawing, is the spot being pointed at. */
+.presence-cursor {
+  margin: -2px 0 0 -2px;
+}
+
+.presence-pointer {
+  display: block;
+  fill: currentColor;
+}
+
+.presence-label {
+  position: absolute;
+  left: 18px;
+  top: 18px;
+  padding: 1px 8px;
+  border-radius: 10px;
+  background: currentColor;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 700;
+  /* The pill takes the player's colour, so the text is painted separately. */
+  -webkit-text-fill-color: #fff;
+  text-shadow: 0 0 3px #000, 0 0 2px #000;
+  
+}
+
+/* A card in hand lifts off the table. */
+.presence-card {
+  border-radius: var(--ct-card-radius, 8px);
+  filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.35));
+}

@@ -29,7 +29,7 @@ function rotationStyle(rotate: number = 0): React.CSSProperties {
 }
 
 const STYLE_KEYS = [
-  "bg", "color", "size", "weight", "align", "radius",
+  "bg", "color", "size", "weight", "align", "radius", 
   "shape", "fill", "stroke", "strokeWidth", "orientation",
 ] as const;
 

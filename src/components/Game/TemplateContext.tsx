@@ -21,13 +21,16 @@ export const TemplateProvider: React.FC<{
   useEffect(() => {
     const root = document.documentElement;
     const card = templates?.card;
-    const apply = (name: string, px?: number) => {
-      if (px == null) root.style.removeProperty(name);
-      else root.style.setProperty(name, `${px}px`);
+    const apply = (name: string, value?: string) => {
+      if (value == null) root.style.removeProperty(name);
+      else root.style.setProperty(name, value);
     };
-    apply("--ct-card-width", card?.width);
-    apply("--ct-card-height", card?.height);
-    apply("--ct-card-radius", card?.radius);
+    const px = (n?: number) => (n == null ? undefined : `${n}px`);
+    apply("--ct-card-width", px(card?.width));
+    apply("--ct-card-height", px(card?.height));
+    apply("--ct-card-radius", px(card?.radius));
+    apply("--ct-card-stroke", card?.stroke);
+    apply("--ct-card-stroke-width", px(card?.stroke ? card.strokeWidth ?? 1 : undefined));
   }, [templates]);
 
   return <TemplateContext.Provider value={templates}>{children}</TemplateContext.Provider>;

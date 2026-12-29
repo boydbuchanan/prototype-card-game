@@ -1,0 +1,39 @@
+.room-form {
+  display: flex;
+  gap: 4px;
+  padding: 4px 6px;
+}
+.room-form input {
+  width: 7em;
+  text-transform: uppercase;
+}
+
+.room-code {
+  padding: 5px 10px;
+  white-space: nowrap;
+}
+
+.room-field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 3px 10px;
+  white-space: nowrap;
+}
+.room-field input[type="number"] { width: 4em; }
+.room-count {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.room-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 12px;
+  background: rgba(98, 141, 184, 0.25);
+  border-bottom: 1px solid var(--border, #ccc);
+}

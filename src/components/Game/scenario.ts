@@ -1,5 +1,11 @@
-import { BoardState, CardData, CardState, GameSetup, Placement, RowSetup, Scenario } from "types";
+import { Board, BoardCard, CardData, GameSetup, RowSetup, Scenario, Step, Zones } from "types";
 import { CardFace, CardZoneType, Position } from "enums";
+
+/**
+ * The built-in zone covering the whole canvas. Cards sit anywhere in it at `x`/`y`.
+ * It always exists, whatever the setup says.
+ */
+export const SHARED_AREA = "SharedArea";
 
 /**
  * Zone ids are asymmetric by construction: shared zones are namespaced by their row,
@@ -19,11 +25,6 @@ export function playerZoneId(zoneName: string, player: number) {
   return `${zoneName}-${player}`;
 }
 
-/** A placement names a zone; `player` decides which of the two forms it is. */
-function resolveZone(zone: string, player?: number) {
-  return player ? playerZoneId(zone, player) : zone;
-}
-
 export type ZoneScope = "shared" | "floating" | "player";
 
 export interface ZoneInfo {
@@ -36,7 +37,6 @@ export interface ZoneInfo {
   type: CardZoneType;
   display: CardFace;
   textPosition: Position;
-  isFree: boolean;
 }
 
 export interface ZoneRow {
@@ -66,7 +66,7 @@ export function zoneRows(game: GameSetup, scope: ZoneScope, player?: number): Zo
   return rowsFor(game, scope).map((row) => ({
     rowName: row.RowName,
     onTable: row.OnTable ?? true,
-    zones: row.Zones.map((z) => ({
+    zones: (row.Zones ?? []).map((z) => ({
       id: zoneIdFor(scope, row.RowName, z.Name, player),
       name: z.Name,
       scope,
@@ -74,191 +74,210 @@ export function zoneRows(game: GameSetup, scope: ZoneScope, player?: number): Zo
       type: z.ZoneType,
       display: z.CardDisplay,
       textPosition: z.TextPosition ?? Position.Left,
-      isFree: false,
     })),
   }));
 }
 
-/**
- * Seats in play. A scenario overrides the setup, and the table controls override
- * both — the count is a live value, not a fixed property of the setup.
- */
-export function playerCount(game: GameSetup, scenario?: Scenario | null): number {
-  return scenario?.players ?? game.Players ?? 1;
+/** The player count the game allows that is nearest to `wanted`; the fewest if unsaid. */
+export function clampPlayers(game: GameSetup, wanted?: number): number {
+  const min = Math.max(1, game.MinPlayers ?? 1);
+  const max = Math.max(min, game.MaxPlayers ?? Infinity);
+  return Math.min(max, Math.max(min, Math.round(wanted ?? min)));
 }
 
-/** Every zone the setup renders for `players` seats, in render order. */
-export function listZones(game: GameSetup, players = playerCount(game)): ZoneInfo[] {
+/** Every zone id a board holds: the authored zones, then the shared area. */
+export function zoneIds(game: GameSetup, players: number): string[] {
+  return [...listZones(game, players).map((z) => z.id), SHARED_AREA];
+}
+
+/** Every zone the setup renders for `players` players, in render order. */
+export function listZones(game: GameSetup, players: number): ZoneInfo[] {
   const zones: ZoneInfo[] = [];
   const push = (rows: ZoneRow[]) => rows.forEach((r) => zones.push(...r.zones));
 
   push(zoneRows(game, "shared"));
   push(zoneRows(game, "floating"));
-  for (let p = 1; p <= Math.max(1, players); p++) push(zoneRows(game, "player", p));
+  for (let p = 1; p <= players; p++) push(zoneRows(game, "player", p));
   return zones;
+}
+
+export function emptyZones(game: GameSetup, players: number): Zones {
+  return Object.fromEntries(zoneIds(game, players).map((id) => [id, []]));
+}
+
+/**
+ * The zone a step means. "Deck" is a zone by name; "Market1.Deck" picks the row, and
+ * "Shared.Deck" or "Player.Hand" the kind. A player's steps look at that player's own
+ * zones first. "SharedArea" is the canvas itself.
+ */
+export function findZone(
+  game: GameSetup, ref: string, player?: number
+): { id: string; display?: CardFace } | null {
+  if (ref === SHARED_AREA) return { id: SHARED_AREA };
+  const dot = ref.indexOf(".");
+  const where = dot < 0 ? undefined : ref.slice(0, dot);
+  const name = dot < 0 ? ref : ref.slice(dot + 1);
+  const scopes: ZoneScope[] = player ? ["player", "shared", "floating"] : ["shared", "floating"];
+  for (const scope of scopes) {
+    const kind = scope === "player" ? "Player" : "Shared";
+    for (const row of zoneRows(game, scope, player)) {
+      if (where && where !== row.rowName && where !== kind) continue;
+      const zone = row.zones.find((z) => z.name === name);
+      if (zone) return zone;
+    }
+  }
+  return null;
 }
 
 function faceUpFor(display?: CardFace) {
   return display !== CardFace.FaceDown;
 }
 
-/**
- * Per-card state from a card list and a scenario.
- * Resolution order per card: an explicit placement, then a byType default,
- * then the scenario-wide default, then the first zone in the setup.
- */
-function buildBoardState(
-  cards: CardData[],
-  game: GameSetup,
-  scenario: Scenario | null,
-  players: number
-): BoardState {
-  const zones = listZones(game, players);
-  const zoneById = new Map(zones.map((z) => [z.id, z]));
-  const fallbackZone = zones[0]?.id ?? "";
+/** A repeatable random source, so everyone in a room deals the same cards. */
+export function seeded(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(a ^ (a >>> 15), a | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
 
-  const placements = new Map<string, Placement>();
-  scenario?.placements?.forEach((p) => placements.set(String(p.id), p));
-  const byType = scenario?.defaults?.byType ?? {};
-  const globalDefault = scenario?.defaults;
+/** A new order. Fisher–Yates, so every ordering is equally likely. */
+export function shuffle<T>(list: T[], random: () => number = Math.random): T[] {
+  const next = list.slice();
+  for (let i = next.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [next[i], next[j]] = [next[j], next[i]];
+  }
+  return next;
+}
 
-  const state: BoardState = {};
+/** What a scenario works from: the zones, the steps and the card definitions. */
+export interface Source {
+  setup: GameSetup;
+  scenario: Scenario | null;
+  cards: CardData[];
+}
 
-  cards.forEach((card) => {
-    const explicit = placements.get(String(card.id));
-    const typeRule = byType[card.cardType];
+/** A table being dealt. `serial` counts the instances made, to give each its own id. */
+export interface Deal {
+  zones: Zones;
+  serial: number;
+}
 
-    const zone =
-      (explicit && resolveZone(explicit.zone, explicit.player)) ??
-      (typeRule && resolveZone(typeRule.zone, typeRule.player)) ??
-      (globalDefault?.zone && resolveZone(globalDefault.zone, globalDefault.player)) ??
-      fallbackZone;
-
-    const resolvedZone = zoneById.has(zone) ? zone : fallbackZone;
-
-    const faceUp =
-      explicit?.faceUp ??
-      typeRule?.faceUp ??
-      globalDefault?.faceUp ??
-      faceUpFor(zoneById.get(resolvedZone)?.display);
-
-    const rotation =
-      explicit?.rotation ?? typeRule?.rotation ?? globalDefault?.rotation ?? 0;
-
-    // An explicit placement naming no zone means "free on the canvas".
-    const free = explicit && explicit.zone === "";
-    const entry: CardState = { zone: free ? null : resolvedZone, rotation, faceUp };
-    const x = explicit?.x ?? typeRule?.x;
-    const y = explicit?.y ?? typeRule?.y;
-    if (x != null) entry.x = x;
-    if (y != null) entry.y = y;
-
-    state[String(card.id)] = entry;
+/** A step that names a zone or deck that isn't there does nothing, and says so. */
+function runStep(source: Source, deal: Deal, step: Step, random: () => number, player?: number): void {
+  const skip = (what: string) => console.warn(`Scenario step ${JSON.stringify(step)} skipped: no ${what}.`);
+  const find = (ref: string) => {
+    const zone = findZone(source.setup, ref, player);
+    if (!zone || !deal.zones[zone.id]) { skip(`zone "${ref}"`); return null; }
+    return zone;
+  };
+  /** A card arriving in a zone takes the zone's face; on the canvas it starts in the middle. */
+  const arriving = (
+    { x, y, ...card }: BoardCard, to: { id: string; display?: CardFace }
+  ): BoardCard => ({
+    ...card,
+    faceUp: faceUpFor(to.display),
+    ...(to.id === SHARED_AREA && { x: 0, y: 0 }),
   });
 
-  return state;
-}
-
-export interface Board {
-  state: BoardState;
-  /** Zone id to the ids of the cards in it, in the order they sit. */
-  order: Record<string, string[]>;
+  if ("instance" in step) {
+    const into = find(step.into);
+    const deck = source.cards.filter((c) => c.deck === step.instance);
+    if (!deck.length) return skip(`deck "${step.instance}"`);
+    if (!into) return;
+    deal.zones[into.id] = [
+      ...deal.zones[into.id],
+      ...deck.map((c) => arriving(
+        { instanceId: `c${++deal.serial}`, card: c.key, rotation: 0, faceUp: true }, into
+      )),
+    ];
+  } else if ("shuffle" in step) {
+    const zone = find(step.shuffle);
+    if (zone) deal.zones[zone.id] = shuffle(deal.zones[zone.id], random);
+  } else if ("move" in step) {
+    const from = find(step.from);
+    const to = find(step.to);
+    if (!from || !to || from.id === to.id) return;
+    // The top of a zone is the end of its list; cards leave it one at a time.
+    const left = deal.zones[from.id].slice();
+    const taken = left.splice(Math.max(0, left.length - step.move)).reverse();
+    deal.zones[from.id] = left;
+    deal.zones[to.id] = [...deal.zones[to.id], ...taken.map((c) => arriving(c, to))];
+  } else {
+    skip("such action");
+  }
 }
 
 /**
- * The complete starting board. State and order are built together so they cannot
- * drift: a scenario written by `toScenario` lists its placements in zone order,
- * and replaying that order here is what makes a saved board reload as it was left.
+ * Carries the scenario out on `table`: its setup, then its start. Each does the shared
+ * steps once (only `withShared`) and then the player steps for each of `seats`, so a
+ * player who joins later is given exactly what the others were.
  */
-export function buildBoard(
-  cards: CardData[],
-  game: GameSetup,
-  scenario: Scenario | null,
-  players = playerCount(game, scenario)
-): Board {
-  const state = buildBoardState(cards, game, scenario, players);
+export function deal(
+  source: Source, table: Deal, seats: number[], withShared: boolean, random: () => number
+): Deal {
+  const next: Deal = { zones: { ...table.zones }, serial: table.serial };
+  [source.scenario?.setup, source.scenario?.start].forEach((phase) => {
+    if (withShared) phase?.shared?.forEach((step) => runStep(source, next, step, random));
+    seats.forEach((player) => phase?.player?.forEach((step) => runStep(source, next, step, random, player)));
+  });
+  return next;
+}
 
-  const order: Record<string, string[]> = {};
-  listZones(game, players).forEach((z) => { order[z.id] = []; });
-
-  const seated = new Set<string>();
-  const seat = (id: string) => {
-    const zone = state[id]?.zone;
-    if (!zone || seated.has(id) || !order[zone]) return;
-    order[zone].push(id);
-    seated.add(id);
+/** The board as it stands, to be saved: which definition sits where, and how. */
+export function toBoard(zones: Zones, players: number): Board {
+  return {
+    schema: "cardgame.board/v1",
+    players,
+    zones: Object.fromEntries(Object.entries(zones).map(
+      ([id, entries]) => [id, entries.map(({ instanceId, ...state }) => state)]
+    )),
   };
-
-  scenario?.placements?.forEach((p) => seat(String(p.id)));
-  // Cards the scenario never mentioned fall in behind, in catalogue order.
-  cards.forEach((c) => seat(String(c.id)));
-
-  return { state, order };
 }
 
 /**
- * Serialise the current board back out as a scenario. Round-trips through
- * `buildBoard`, so a saved game reloads exactly as it was left, ordering included.
+ * Instances a saved board. A card in a zone that no longer exists goes to the shared
+ * area; one whose definition is gone is left out. Throws if it isn't a board.
  */
-export function toScenario(
-  state: BoardState,
-  order: Record<string, string[]>,
-  players: number,
-  name = "Saved board"
-): Scenario {
-  const placements: Placement[] = [];
-  Object.entries(order).forEach(([zoneId, ids]) => {
-    ids.forEach((id) => {
-      const s = state[id];
-      if (!s) return;
-      const p: Placement = { id, zone: zoneId, rotation: s.rotation, faceUp: s.faceUp };
-      if (s.x != null) p.x = s.x;
-      if (s.y != null) p.y = s.y;
-      placements.push(p);
+export function fromBoard(source: Source, board: Board, players: number, serial: number): Deal {
+  const known = new Set(source.cards.map((c) => c.key));
+  const next: Deal = { zones: emptyZones(source.setup, players), serial };
+  Object.entries(board.zones).forEach(([id, entries]) => {
+    const zone = next.zones[id] ? id : SHARED_AREA;
+    entries.forEach((entry) => {
+      if (!known.has(entry.card)) return;
+      next.zones[zone].push({
+        ...entry,
+        ...(zone === SHARED_AREA && { x: entry.x ?? 0, y: entry.y ?? 0 }),
+        instanceId: `c${++next.serial}`,
+      });
     });
   });
-  // Free cards are in state but in no zone list, so sweep them up separately.
-  Object.entries(state).forEach(([id, s]) => {
-    if (s.zone !== null) return;
-    const p: Placement = { id, zone: "", rotation: s.rotation, faceUp: s.faceUp };
-    if (s.x != null) p.x = s.x;
-    if (s.y != null) p.y = s.y;
-    placements.push(p);
-  });
-  return {
-    schema: "cardgame.scenario/v1",
-    name,
-    players,
-    placements,
-  };
+  return next;
 }
 
 /**
  * Fit the board to a new set of zones. Cards in a zone that no longer exists —
- * a seat removed from the table — become free on the canvas rather than
- * vanishing, and `positionOf` decides where: normally exactly where they sat.
+ * a player who has left the table — move to the shared area rather than vanishing,
+ * and `positions` decides where: normally exactly where they sat.
  */
 export function reconcileZones(
-  board: BoardState,
-  order: Record<string, string[]>,
-  zones: ZoneInfo[],
-  positionOf: (cardId: string, zoneId: string) => { x: number; y: number } | undefined
-): Board {
-  const live = new Set(zones.map((z) => z.id));
+  zones: Zones,
+  liveIds: string[],
+  positions: Record<string, { x: number; y: number }> = {}
+): Zones {
+  const next: Zones = {};
+  liveIds.forEach((id) => { next[id] = zones[id] ?? []; });
 
-  const nextOrder: Record<string, string[]> = {};
-  zones.forEach((z) => { nextOrder[z.id] = order[z.id] ? [...order[z.id]] : []; });
+  const moved = Object.entries(zones)
+    .filter(([id]) => !next[id])
+    .flatMap(([, entries]) => entries)
+    .map((c) => ({ ...c, ...(positions[c.instanceId] ?? { x: c.x ?? 0, y: c.y ?? 0 }) }));
+  if (moved.length) next[SHARED_AREA] = [...(next[SHARED_AREA] ?? []), ...moved];
 
-  const state: BoardState = { ...board };
-  Object.entries(order).forEach(([zoneId, ids]) => {
-    if (live.has(zoneId)) return;
-    ids.forEach((id) => {
-      const cur = state[id];
-      if (!cur) return;
-      const at = positionOf(id, zoneId) ?? { x: cur.x ?? 0, y: cur.y ?? 0 };
-      state[id] = { ...cur, zone: null, x: at.x, y: at.y };
-    });
-  });
-
-  return { state, order: nextOrder };
+  return next;
 }

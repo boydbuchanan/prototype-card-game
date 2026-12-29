@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useCallback, ReactNode, useRef, useImperativeHandle } from 'react';
-import { ViewState } from 'components/Game/drag';
 import './PlayArea.css';
 
 export interface PlayAreaHandle {
@@ -8,6 +7,11 @@ export interface PlayAreaHandle {
    * analytically — the canvas is the only transformed ancestor.
    */
   toCanvas: (clientX: number, clientY: number) => { x: number; y: number };
+  /** The inverse of `toCanvas`. */
+  toScreen: (x: number, y: number) => { x: number; y: number };
+  getView: () => { zoom: number; rotation: number };
+  /** Frame the whole table. */
+  fit: () => void;
 }
 
 interface PlayAreaProps {
@@ -15,12 +19,12 @@ interface PlayAreaProps {
   className?: string;
   /** Degrees the canvas is rotated by, to bring a seat to the bottom. */
   rotation?: number;
-  /** Written on every change so the drag layer can convert pointer deltas. */
-  view?: React.MutableRefObject<ViewState>;
   /** Rendered outside the transform: never pans, zooms or rotates. */
   overlay?: ReactNode;
   /** Table footprint in canvas px, so the view can be fitted to it. */
   content?: { width: number; height: number };
+  /** The view is re-fitted when this changes. Otherwise it is the player's own. */
+  fitKey?: unknown;
 }
 
 /** Pixels per line, for wheel events that report deltas in lines. */
@@ -31,7 +35,7 @@ const FIT_MARGIN = 0.92;
 const clampZoom = (z: number) => Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, z));
 
 export const PlayArea = React.forwardRef<PlayAreaHandle, PlayAreaProps>(
-  ({ children, className = 'play-area', rotation = 0, view, overlay, content }, ref) => {
+  ({ children, className = 'play-area', rotation = 0, overlay, content, fitKey }, ref) => {
     const [zoom, setZoom] = useState(1);
     const viewportRef = useRef<HTMLDivElement>(null);
     const panRef = useRef<HTMLDivElement>(null);
@@ -53,25 +57,6 @@ export const PlayArea = React.forwardRef<PlayAreaHandle, PlayAreaProps>(
     }, []);
 
     useEffect(() => { paintPan(); }, [paintPan]);
-    useEffect(() => { if (view) view.current = { zoom, rotation }; }, [zoom, rotation, view]);
-
-    useImperativeHandle(ref, () => ({
-      toCanvas: (clientX: number, clientY: number) => {
-        const el = panRef.current;
-        if (!el) return { x: clientX, y: clientY };
-        // The pan layer is a zero-size box centred in the viewport and carries no
-        // transition, so its rect is the canvas origin exactly — never a value
-        // caught halfway through an animation.
-        const r = el.getBoundingClientRect();
-        const dx = (clientX - (r.left + r.width / 2)) / zoom;
-        const dy = (clientY - (r.top + r.height / 2)) / zoom;
-        const rad = (-rotation * Math.PI) / 180;
-        return {
-          x: dx * Math.cos(rad) - dy * Math.sin(rad),
-          y: dx * Math.sin(rad) + dy * Math.cos(rad),
-        };
-      },
-    }), [zoom, rotation]);
 
     const handleZoomIn = () => setZoom((z) => clampZoom(z + 0.1));
     const handleZoomOut = () => setZoom((z) => clampZoom(z - 0.1));
@@ -92,11 +77,38 @@ export const PlayArea = React.forwardRef<PlayAreaHandle, PlayAreaProps>(
       setZoom(clampZoom(Math.min(vp.width / w, vp.height / h) * FIT_MARGIN));
     }, [content, rotation, paintPan]);
 
-    // Frame the table on load, and whenever a different table replaces it —
-    // at real scale the default 100% view starts somewhere inside the tabletop.
+    // Frame the table on arrival, and when asked — at real scale the default 100%
+    // view starts somewhere inside the tabletop.
     const fitRef = useRef(fitToContent);
     fitRef.current = fitToContent;
-    useEffect(() => { fitRef.current(); }, [content?.width, content?.height]);
+    useEffect(() => { fitRef.current(); }, [fitKey]);
+
+    useImperativeHandle(ref, () => {
+      // The pan layer is a zero-size box centred in the viewport and carries no
+      // transition, so its rect is the canvas origin exactly — never a value
+      // caught halfway through an animation.
+      const origin = () => {
+        const r = panRef.current?.getBoundingClientRect();
+        return r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : { x: 0, y: 0 };
+      };
+      const turn = (x: number, y: number, degrees: number) => {
+        const rad = (degrees * Math.PI) / 180;
+        return { x: x * Math.cos(rad) - y * Math.sin(rad), y: x * Math.sin(rad) + y * Math.cos(rad) };
+      };
+      return {
+        toCanvas: (clientX, clientY) => {
+          const o = origin();
+          return turn((clientX - o.x) / zoom, (clientY - o.y) / zoom, -rotation);
+        },
+        toScreen: (x, y) => {
+          const o = origin();
+          const p = turn(x * zoom, y * zoom, rotation);
+          return { x: o.x + p.x, y: o.y + p.y };
+        },
+        getView: () => ({ zoom, rotation }),
+        fit: () => fitRef.current(),
+      };
+    }, [zoom, rotation]);
 
     /**
      * Ctrl/Cmd + wheel zooms; a plain wheel pans. Both axes are honoured, since a

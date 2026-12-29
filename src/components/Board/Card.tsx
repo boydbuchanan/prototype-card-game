@@ -1,14 +1,15 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { useDragLayer } from "components/Game/drag";
 import "./Card.css";
 import CardTemplateContent from "components/Game/CardTemplate";
 import { useTemplates } from "components/Game/TemplateContext";
-import { CardData, CardState } from "types";
+import { BoardCard, CardData } from "types";
 
 interface CardProps {
+  /** The definition: what is printed on it. */
   card: CardData;
-  /** Playable state for this card. Rotation and face live here, not in the component. */
-  state?: CardState;
+  /** This instance. Its id, rotation and face live here, not in the component. */
+  state: BoardCard;
   children?: React.ReactNode;
   /** Rotation is expressed as a delta so the board owns the absolute angle. */
   onRotateBy?: (cardId: string, delta: number) => void;
@@ -28,30 +29,32 @@ const Card: React.FC<CardProps> = ({ card, state, children, onRotateBy, active, 
   const template = templates?.templates?.[card.cardType] ?? templates?.templates?.default;
 
   // Rotation and face are board state, so they survive a move between zones.
-  const rotation = state?.rotation ?? 0;
-  const isFaceUp = state?.faceUp ?? true;
+  const { instanceId, rotation, faceUp: isFaceUp } = state;
   const upright = rotation % 180 === 0;
 
   const { beginDrag } = useDragLayer();
+
+  // A card taken from under a still pointer sends no mouseleave; say so as it goes.
+  useEffect(() => () => onUnhover?.(instanceId), [instanceId, onUnhover]);
 
   const handleContextMenu = (event: React.MouseEvent) => {
     event.preventDefault();
     // On macOS a Ctrl+click raises this as well as a normal click; that gesture
     // is the flip, so leave it to the click handler rather than also turning.
     if (event.ctrlKey || event.metaKey) return;
-    onRotateBy?.(String(card.id), 90);
+    onRotateBy?.(instanceId, 90);
   };
 
   return (
     <div
       className={`card-container ${upright ? "" : "card-sideways"}`}
-      data-card-id={card.id}
+      data-instance-id={instanceId}
       data-rotation={rotation}
       data-state={active ? "active" : undefined}
-      onPointerDown={(e) => beginDrag(e, String(card.id))}
+      onPointerDown={(e) => beginDrag(e, instanceId)}
       onContextMenu={handleContextMenu}
-      onMouseEnter={() => onHover?.(String(card.id))}
-      onMouseLeave={() => onUnhover?.(String(card.id))}
+      onMouseEnter={() => onHover?.(instanceId)}
+      onMouseLeave={() => onUnhover?.(instanceId)}
     >
       <div
         className={`card ${isFaceUp ? "" : "card-back"}`}

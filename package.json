@@ -8,7 +8,8 @@
     "papaparse": "^5.5.2",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
-    "react-router-dom": "^7.6.0"
+    "react-router-dom": "^7.6.0",
+    "ws": "^8.23.4"
   },
   "devDependencies": {
     "@testing-library/dom": "^10.4.0",
@@ -27,11 +28,15 @@
   },
   "scripts": {
     "dev": "vite",
-    "start": "vite",
+    "start": "node server/index.js",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest",
-    "predeploy": "npm run build",
-    "deploy": "gh-pages -d build"
+    "predeploy": "npm run build:pages",
+    "deploy": "gh-pages -d build",
+    "build:pages": "tsc --noEmit && vite build --base=/prototype-card-game/"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }

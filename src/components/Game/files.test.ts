@@ -1,5 +1,7 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { loadCards } from "./files";
+import { fetchGame, readDecks } from "./files";
+
+const loadCards = async (dir: string) => readDecks((await fetchGame(dir)).cards);
 
 const respond = (files: Record<string, string>) =>
   vi.stubGlobal("fetch", vi.fn((url: string) => {
@@ -13,21 +15,25 @@ const respond = (files: Record<string, string>) =>
 
 afterEach(() => vi.unstubAllGlobals());
 
-test("a set without decks.json is a single cards.csv", async () => {
-  respond({ "cards.csv": "id,cardName,cardType\n1,A,Unit\n" });
-  const cards = await loadCards("data");
-  expect(cards.map((c) => c.id)).toEqual(["1"]);
-});
-
-test("decks.json lists CSVs that keep their own columns in one catalogue", async () => {
+test("gameSetup.json names the decks, which keep their own columns", async () => {
   respond({
-    "decks.json": JSON.stringify(["hero.csv", "room.csv"]),
+    "gameSetup.json": JSON.stringify({ Decks: ["hero", "room"] }),
     "hero.csv": "id,cardName,cardType,power\n1,Knight,Hero,5\n",
-    "room.csv": "id,cardName,cardType,gold\n101,Vault,Room,9\n",
+    "room.csv": "id,cardName,cardType,gold\n1,Vault,Room,9\n",
   });
   const cards = await loadCards("data/set");
-  expect(cards.map((c) => c.id)).toEqual(["1", "101"]);
+  expect(cards.map((c) => c.key)).toEqual(["hero/1#1", "room/1#1"]);
+  expect(cards.map((c) => c.deck)).toEqual(["hero", "room"]);
   expect(cards[0]).toHaveProperty("power");
   expect(cards[0]).not.toHaveProperty("gold");
-  expect(cards[1]).toHaveProperty("gold");
+});
+
+test("a set whose setup names no decks has no cards", async () => {
+  respond({ "gameSetup.json": "{}" });
+  expect(await loadCards("data")).toEqual([]);
+});
+
+test("a row repeated is a card the deck holds twice", () => {
+  const cards = readDecks([{ name: "a.csv", text: "id,cardName,cardType\n1,A,Unit\n1,A,Unit\n" }]);
+  expect(cards.map((c) => c.key)).toEqual(["a/1#1", "a/1#2"]);
 });

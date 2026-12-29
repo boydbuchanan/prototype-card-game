@@ -19,8 +19,7 @@
     "allowSyntheticDefaultImports": true,
 
     /* Absolute imports: `components/…`, `types`, `enums`, `styles/…` */
-    "baseUrl": "./src",
-    "paths": { "*": ["./*"] },
+    "paths": { "*": ["./src/*"] },
 
     "types": ["vite/client", "vitest/globals", "@testing-library/jest-dom"]
   },

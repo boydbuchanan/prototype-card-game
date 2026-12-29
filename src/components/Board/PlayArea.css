@@ -89,28 +89,10 @@
 }
 
 /* A free card sits directly on the canvas, positioned by its centre. */
-.free-card {
+.area-card {
   position: absolute;
   left: 50%;
   top: 50%;
-}
-
-/* The real card stays put and dims; the ghost follows the pointer. */
-.card-dragging {
-  opacity: 0.3;
-}
-
-/* A clone in screen space, so no ancestor transform can skew how it tracks. */
-.card-ghost {
-  position: fixed;
-  left: 0;
-  top: 0;
-  margin: 0;
-  z-index: 10001;
-  pointer-events: none;
-  transform-origin: center center;
-  transition: none;
-  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.5));
 }
 
 /* While a card is being dragged, zones must not clip or scroll it — otherwise
@@ -128,8 +110,7 @@ body.card-drag-active {
 /* Floating is chrome, not table: it sits over the board at a fixed screen size
    and should stay out of the way. Cards on the table are life-size, which is far
    too big here, so floating redefines the card tokens its contents size off —
-   a real override rather than a transform, so a dragged floating card and its ghost
-   still agree on how big they are. */
+   a real override rather than a transform. */
 .floating {
   --ct-card-width: 90px;
   --ct-card-height: 126px;   /* the same 5:7 card, just smaller */

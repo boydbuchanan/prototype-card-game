@@ -15,22 +15,23 @@ const InfoPage: React.FC = () => (
         <tr><th>File</th><th>Owns</th><th>Upload as</th></tr>
       </thead>
       <tbody>
-        <tr><td><code>gameSetup.json</code></td><td>Zones, rows, player count</td><td>GameSetup JSON</td></tr>
+        <tr><td><code>gameSetup.json</code></td><td>Zones, deck names, fewest and most players</td><td>GameSetup JSON</td></tr>
         <tr><td><code>cardTemplates.json</code></td><td>How a card looks</td><td>Card Templates</td></tr>
-        <tr><td><code>cards.csv</code></td><td>What cards exist</td><td>Cards CSV</td></tr>
-        <tr><td><code>scenario.json</code></td><td>Where cards are, and how they sit</td><td>Scenario</td></tr>
+        <tr><td><code>&lt;deck&gt;.csv</code></td><td>What cards each deck holds</td><td>Cards CSV</td></tr>
+        <tr><td><code>scenario.json</code></td><td>How the table is set up for play</td><td>Scenario</td></tr>
       </tbody>
     </table>
     <p>
-      Nothing is uploaded to a server — every file is read in your browser. <b>Save Board</b>
-      writes the current state back out as a scenario, so you can stop mid-game and pick up
-      exactly where you left off.
+      The table starts with a deck each to play with: pick another set from <b>Load</b> or upload
+      your own files. Files are read in your browser; in a room they go to the other players. The
+      first two files define things; nothing is on the table until the scenario makes cards of them.
     </p>
 
     <h2>gameSetup.json</h2>
     <pre className="info-pre">{`{
-  "Players": 2,
-  "TableShape": "rectangle",
+  "MinPlayers": 1,
+  "MaxPlayers": 4,
+  "Decks": ["starter", "market", "actions"],
   "SharedZones": [
     { "RowName": "Shared", "Zones": [
       { "Name": "Play", "CardDisplay": "both",     "ZoneType": 1, "TextPosition": "top" },
@@ -44,15 +45,9 @@ const InfoPage: React.FC = () => (
   ]
 }`}</pre>
     <p>
-      <b>The table's size comes from a chart of real dining tables</b>, keyed by shape and seat
-      count — pick a shape and a player count and it steps up as players are added. Add{" "}
-      <code>TableSize</code> (whole units, centimetres by default, at 100px per inch) only to
-      override it; the control bar's <b>Custom size</b> tick does the same thing live. <b>A card never scales:</b> it is authored
-      in pixels and always renders at those pixels, so choosing the card's size is what decides
-      how large a real table looks beside it. <code>TableShape</code> is <code>square</code>,{" "}
-      <code>round</code> or <code>rectangle</code>; it decides how seats distribute, while the
-      size decides the footprint. Set <code>"TableUnit": "in"</code> to author in inches, which
-      is the coarser of the two.
+      <b>A card never scales:</b> it is authored in pixels and always renders at those pixels,
+      so choosing the card's size is what decides how large a real table looks beside it. The
+      table itself is not part of the setup; see <b>Table controls</b> below.
     </p>
     <p>
       <b><code>OnTable</code> says whether a row takes up table space.</b> A hand is held, not
@@ -65,31 +60,29 @@ const InfoPage: React.FC = () => (
     <p>
       <b>ZoneType is a number:</b> <code>0</code> Stack (shows the top card only),{" "}
       <code>1</code> Row (ordered left to right), <code>2</code> Column (ordered top to
-      bottom). A zone only imposes order — to place a card anywhere, drop it on the canvas
-      outside every zone. <b>CardDisplay</b> is <code>"faceUp"</code>, <code>"faceDown"</code>{" "}
+      bottom). To place a card anywhere, drop it on the canvas outside these zones: that is
+      the built-in <b>shared area</b> (id <code>SharedArea</code>), where the last card dropped
+      is on top. <b>CardDisplay</b> is <code>"faceUp"</code>, <code>"faceDown"</code>{" "}
       or <code>"both"</code>, and sets which way up a card starts.
     </p>
     <p>
       <b>Zone ids.</b> A shared zone's id is <code>RowName-Name</code>; a player zone's is{" "}
-      <code>Name-playerNumber</code>. Scenarios address zones by these ids, so player zone
+      <code>Name-playerNumber</code>, so player zone
       names must be unique across all player rows.
     </p>
 
-    <h2>cards.csv</h2>
+    <h2>Decks</h2>
+    <p>
+      Each name in <code>Decks</code> is a CSV of the same name: <code>starter</code> is{" "}
+      <code>starter.csv</code>. Uploading a CSV replaces the deck of that name.
+    </p>
     <pre className="info-pre">{`id,cardName,cardType,state,left,right,explain
 1,Hammer,Item,Inactive,Equip,Swing,3 damage to one target`}</pre>
     <p>
-      Only <code>id</code>, <code>cardName</code> and <code>cardType</code> are fixed, and{" "}
-      <code>id</code> must be unique. Every other column is yours: a card template pulls a
-      column by name. Cards carry no styling and no position — those live in the template and
-      the scenario.
-    </p>
-    <p>
-      <b>Decks.</b> A data set under <code>public/data/&lt;name&gt;/</code> (opened with{" "}
-      <code>?data=&lt;name&gt;</code>) can split its cards across several CSVs so each deck
-      carries only its own columns. List them in <code>decks.json</code>, e.g.{" "}
-      <code>["heroes.csv", "rooms.csv"]</code>; ids must stay unique across all of them.
-      Without <code>decks.json</code> the set is a single <code>cards.csv</code>.
+      Only <code>id</code>, <code>cardName</code> and <code>cardType</code> are fixed. Every other
+      column is yours, and each deck carries only its own: a card template pulls a column by name.
+      Each row is one card of the deck, so repeat a row to have it twice. Cards carry no styling
+      and no position — those live in the template and the scenario.
     </p>
 
     <h2>cardTemplates.json</h2>
@@ -143,6 +136,12 @@ const InfoPage: React.FC = () => (
       reference it by path.
     </p>
     <p>
+      <b>Border.</b> <code>card.stroke</code> (a colour) draws a line round the outside of every
+      card, face up or down, so overlapping cards can be told apart.{" "}
+      <code>card.strokeWidth</code> is its width in px, 1 unless said:{" "}
+      <code>{`"card": { "width": 250, "height": 350, "stroke": "#000", "strokeWidth": 2 }`}</code>
+    </p>
+    <p>
       <b><code>rotate</code> is where the region is printed</b>, fixed at authoring time — a
       printed card's ink doesn't move when you turn the card. A region reads upright when{" "}
       <code>cardRotation + rotate ≡ 0°</code>, so one card face can carry a different ruleset
@@ -151,52 +150,83 @@ const InfoPage: React.FC = () => (
 
     <h2>scenario.json</h2>
     <pre className="info-pre">{`{
-  "name": "Turn 3",
-  "players": 4,
-  "defaults": {
-    "zone": "Shared-Deck",
-    "byType": { "Item": { "zone": "Hand", "player": 1 } }
+  "name": "Market",
+  "players": 2,
+  "setup": {
+    "shared": [ { "instance": "market", "into": "Market1.Deck" },
+                { "instance": "actions", "into": "Shared.Actions" } ],
+    "player": [ { "instance": "starter", "into": "Deck" } ]
   },
-  "placements": [
-    { "id": "1", "zone": "Hand", "player": 1, "rotation": 90, "faceUp": true },
-    { "id": "7", "zone": "Shared-Play", "x": 320, "y": 180 }
-  ]
+  "start": {
+    "shared": [ { "shuffle": "Market1.Deck" },
+                { "move": 3, "from": "Market1.Deck", "to": "Market1.Row" },
+                { "shuffle": "Shared.Actions" } ],
+    "player": [ { "shuffle": "Deck" },
+                { "move": 3, "from": "Deck", "to": "Player.Hand" },
+                { "move": 2, "from": "Shared.Actions", "to": "Hand" } ]
+  }
 }`}</pre>
     <p>
-      Resolution order per card: an explicit <code>placement</code>, then a <code>byType</code>{" "}
-      default, then the scenario-wide default, then the first zone in the setup. So a scenario
-      is usually short — you only spell out what's unusual.
+      <code>setup</code> runs, then <code>start</code>. In each, <code>shared</code> steps run once
+      and then <code>player</code> steps run for every player, with that player's zones.
+    </p>
+    <ul>
+      <li><code>instance</code> makes a card of everything in a deck, <code>into</code> a zone.</li>
+      <li><code>shuffle</code> shuffles a zone.</li>
+      <li><code>move</code> takes that many cards from the top of one zone to another.</li>
+    </ul>
+    <p>
+      A step names a zone by <code>Name</code>, or <code>Row.Name</code>, <code>Shared.Name</code>{" "}
+      or <code>Player.Name</code>. A player's steps look at their own zones first.{" "}
+      <code>SharedArea</code> is the middle of the table. A card takes the face of the zone it
+      arrives in. A step naming a zone or deck that isn't there is skipped, and logged to the
+      console.
     </p>
     <p>
-      <code>players</code> seats the table, overriding <code>Players</code> in the setup. It is a
-      starting point, not a lock — the table controls change the seat count while you play.
+      <code>players</code> is how many play unless the room says otherwise, kept within{" "}
+      <code>MinPlayers</code> and <code>MaxPlayers</code>.
     </p>
     <p>
-      The same shape is a starting setup, a save file and a scenario definition. That is what
-      makes a quest, a boss fight, or one specific mid-turn position just another file.
+      <b>Saving.</b> <b>Save &gt; Board</b> writes what is on the table, and where, to{" "}
+      <code>board.json</code>; <b>Config &gt; Saved board</b> puts it back, with the same game
+      loaded.
+    </p>
+
+    <h2>Playing together</h2>
+    <p>
+      <b>Room &gt; Create room</b> shares your game and table; others join with the code or
+      invite link. Everyone sees each other's cursor and dragged cards. Anyone can do anything,
+      except touch a card someone else is dragging. Only the host uploads or loads files, sets the
+      seats, changes <b>Room &gt; Players</b>, or uses <b>Room &gt; Reset game</b> to run the
+      scenario again. If
+      the host leaves, someone else takes over. Leaving only ends the connection: you keep the
+      game.
     </p>
 
     <h2>Table controls</h2>
     <p>
-      The bar at the bottom of the play area changes how the table is presented, not what is on
-      it. Setting the table up happens rarely, so <b>Table</b>, <b>Players</b> and{" "}
-      <b>Custom size</b> collapse behind <b>▸ Table</b> at the bottom left; changing whose seat
-      you look from happens often, so <b>View from</b> always stays out. Ticking{" "}
-      <b>Custom size</b> reveals the unit and the table's dimensions; switching unit restates
-      the same table rather than resizing it.
+      The bar at the bottom of the play area sets up the table. Shape, size and seats are the
+      same for everyone in the room. Your viewing seat, zoom and pan are your own. Setting the table up happens rarely, so it collapses behind <b>▸ Table</b> at the bottom
+      left; changing whose seat you look from happens often, so <b>View from</b> always stays out.
+      The size comes from a chart of real tables by shape and seat count, and changes with the
+      seats; <b>Size − / +</b> steps to a smaller or larger one until the seats next change.
+      Ticking <b>Custom size</b> reveals the unit and the table's dimensions; switching unit
+      restates the same table rather than resizing it.
     </p>
     <p>
-      Once you set a size yourself the table stops growing with the player count. Add enough of
-      them and their boards will overlap, and that is the point: it is how you see that a layout
-      does not fit the table you actually own. Seats fill the way people sit down — one per side
-      before any side doubles up on a square or round table; on a rectangle the long sides take
-      two apiece first, then the ends, then the long sides keep growing.
+      <b>Seats and players are separate.</b> Seats belong to the table: places to look from, never
+      fewer than one per player. The player count belongs to the room, under{" "}
+      <b>Room &gt; Players</b>. Players get zones, in seat order: a table can have four seats and
+      two players. A player added mid-game is set up as the others were, by the scenario's{" "}
+      <code>player</code> steps, and play goes on. A player removed leaves their cards in the
+      shared area, exactly where they were. <b>Reset game</b> deals it all again.
     </p>
     <p>
-      Removing a seat does not discard its cards: each one stays exactly where it was sitting and
-      becomes a free card on the canvas, so nothing is lost by reshaping the table mid-game. A
-      setup with no <code>PlayerZones</code> at all gets no seats — a solitaire table is just its
-      shared zones.
+      Once you set a size yourself the table stops growing with the seats. Add enough and their
+      boards will overlap, and that is the point: it is how you see that a layout does not fit the
+      table you actually own. Seats fill the way people sit down — one per side before any side
+      doubles up on a square or round table; on a rectangle the long sides take two apiece first,
+      then the ends, then the long sides keep growing.
     </p>
     <p>
       <b>Moving around:</b> drag the background to pan, or use the wheel. Ctrl/Cmd + wheel zooms,
@@ -205,8 +235,11 @@ const InfoPage: React.FC = () => (
 
     <h2>Card controls</h2>
     <ul>
-      <li><b>Drag</b> to move a card into a zone, or onto the canvas to leave it loose.</li>
-      <li><b>Left click</b> rotates counter-clockwise, <b>right click</b> clockwise.</li>
+      <li><b>Drag</b> to move a card into a zone, or onto the canvas to put it in the shared area.</li>
+      <li>
+        With <b>Settings &gt; Click to turn cards</b> on (it is off to begin with), <b>left click</b>{" "}
+        rotates counter-clockwise and <b>right click</b> clockwise.
+      </li>
       <li><b>Ctrl/Cmd + click</b> flips the card over.</li>
       <li>
         <b>Hover a card</b> to make it active, then <b>← / →</b> (or <b>Q / E</b>) turn it 90°
@@ -217,8 +250,8 @@ const InfoPage: React.FC = () => (
     </ul>
     <p>
       Rotation, face and position belong to the card's board state rather than to the zone it
-      sits in — so a card keeps its orientation when you move it, and <b>Save Board</b> records
-      it.
+      sits in — though moving it by a scenario step turns it to the zone's face. <b>Save &gt; Board</b>{" "}
+      records all three.
     </p>
   </div>
 );
